@@ -628,7 +628,272 @@
             </div>
           </div>
 
-<script>
+  <script>
+    const STUDIO_CODE = 'KINGDOM2026';
+    const VIP_EXEC_CODE = 'KINGDOMVIP3K';
+    let currentStep = 1, activeTab = 'swot', promoDays = 14, promoCycleIdx = 0;
+    let generatedAssets = { swot: '', offer: '', commercial: '', funnel: '', followup: '', inventory: '', kpi: '' };
+    let commercialScenes = [], currentSceneIdx = 0, playTimer = null, uploadedLogoUrl = '', uploadedPhotoUrls = [];
+    let crmLeads = JSON.parse(localStorage.getItem('km_crm_leads') || '[]');
+    let invItems = JSON.parse(localStorage.getItem('km_inv_items') || '[]');
+
+    const coachPrompts = [
+      { label: 'STEP 1 OF 7 · TARGET BUYER CELLS & IDENTITY', q: 'Welcome! Let us map your target buyer segment and build your revenue engine. Tell me your business name, industry, and city.' },
+      { label: 'STEP 2 OF 7 · DYNAMIC OFFER & VALUE ADD-ON', q: 'Instead of cutting prices and losing margin, pair your signature item or service with a high-perceived-value bonus add-on.' },
+      { label: 'STEP 3 OF 7 · CONSUMER PAIN POINTS & OBJECTIONS', q: 'What is the #1 frustration your customer wants solved, and what objection usually holds them back from buying?' },
+      { label: 'STEP 4 OF 7 · EXECUTIVE SWOT & COMPETITOR AUDIT', q: 'Map your SWOT Analysis below! You can also scan real local competitors and prices in Tab 1.' },
+      { label: 'STEP 5 OF 7 · LEAD FUNNEL & CALL TO ACTION', q: 'Where will we capture leads first, and what single action should they take right now?' },
+      { label: 'STEP 6 OF 7 · MENU PRICE, FOOD/SUPPLY COST & GOAL', q: 'Enter your sale price, unit supply cost, and 30-day goal so we can calculate true net profit and inventory prep.' },
+      { label: 'STEP 7 OF 7 · LOGO & COMMERCIAL PHOTOS', q: 'Final step! Upload your logo and up to 4 photos (or click Build Complete Master System now) to generate everything.' }
+    ];
+
+    const promoAngles = [
+      { title: 'PAYDAY VIP BUNDLE SPECIAL', hook: 'Buy 1 Signature Offer, Get Your VIP Bonus Add-On Free (Limited Window)' },
+      { title: 'SLOW-DAY RUSH / OFFICE & FAMILY PACK', hook: 'Priority Group Bundle + Instant VIP Gift When You Order or Book Today' },
+      { title: 'FIRST-VISIT NEIGHBOR WELCOME PASS', hook: 'First-Time Buyer Fast-Action Bonus + Bring-a-Friend Reward' }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.innerText = msg; t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 5000);
+    }
+
+    function toggleStripeDrawer() { document.getElementById('stripe-drawer').classList.toggle('open'); }
+
+    function saveStripeLinks() {
+      localStorage.setItem('km_stripe_monthly', document.getElementById('stripe-monthly-url').value.trim());
+      localStorage.setItem('km_stripe_dfy', document.getElementById('stripe-dfy-url').value.trim());
+      localStorage.setItem('km_stripe_vip1k', document.getElementById('stripe-vip1k-url').value.trim());
+      localStorage.setItem('km_stripe_vip3k', document.getElementById('stripe-vip3k-url').value.trim());
+      localStorage.setItem('km_stripe_care', document.getElementById('stripe-care-url').value.trim());
+      localStorage.setItem('km_domain_aff', document.getElementById('domain-aff-url').value.trim());
+      localStorage.setItem('km_pos_aff', document.getElementById('pos-aff-url').value.trim());
+      localStorage.setItem('km_exec_email', document.getElementById('exec-email-url').value.trim());
+      document.getElementById('stripe-drawer').classList.remove('open');
+      updatePosVisibility();
+      showToast('All Stripe, domain, POS and contact settings saved!');
+    }
+
+    function openStripeCheckout(plan) {
+      const map = { monthly: 'km_stripe_monthly', dfy: 'km_stripe_dfy', vip1k: 'km_stripe_vip1k', vip3k: 'km_stripe_vip3k', care: 'km_stripe_care' };
+      const url = localStorage.getItem(map[plan]) || '';
+      if (url && url.startsWith('http')) { window.open(url, '_blank', 'noopener'); }
+      else { document.getElementById('stripe-drawer').classList.add('open'); showToast('Admin: Double-click crown logo anytime to paste your Stripe Payment Links.'); }
+    }
+
+    function openDomainRegistrar() { window.open(localStorage.getItem('km_domain_aff') || 'https://namecheap.com', '_blank', 'noopener'); }
+    function openPosPartner() { const u = localStorage.getItem('km_pos_aff'); if (u) window.open(u, '_blank', 'noopener'); }
+    function updatePosVisibility() {
+      const u = localStorage.getItem('km_pos_aff') || '';
+      const w = document.getElementById('pos-partner-wrap');
+      if (w) w.style.display = u.startsWith('http') ? 'block' : 'none';
+    }
+
+    function submitExecutiveLead() {
+      const name = document.getElementById('lead-name').value.trim();
+      const biz = document.getElementById('lead-biz').value.trim();
+      const phone = document.getElementById('lead-phone').value.trim();
+      const tier = document.getElementById('lead-tier').value;
+      const goal = document.getElementById('lead-goal').value.trim();
+      if (!name || !phone) { showToast('Please enter your name and phone number so we can reach you.'); return; }
+      const execEmail = localStorage.getItem('km_exec_email') || 'kingdommarketers@gmail.com';
+      const subject = encodeURIComponent('Executive Growth Desk Audit Request: ' + (biz || name));
+      const body = encodeURIComponent('Name: ' + name + '\nBusiness: ' + biz + '\nPhone: ' + phone + '\nPackage Interest: ' + tier + '\n30-Day Goal: ' + goal);
+      window.location.href = 'mailto:' + execEmail + '?subject=' + subject + '&body=' + body;
+      showToast('Opening your email app to dispatch your Executive Audit request!');
+    }
+
+    function openDirectEmail() {
+      const execEmail = localStorage.getItem('km_exec_email') || 'kingdommarketers@gmail.com';
+      window.location.href = 'mailto:' + execEmail + '?subject=' + encodeURIComponent('Kingdom Marketers LLC — Executive Inquiry');
+    }
+
+    function unlockStudio() {
+      const val = document.getElementById('access-code-input').value.trim().replace(/\s+/g, '').toUpperCase();
+      if (val === STUDIO_CODE || val === VIP_EXEC_CODE) {
+        const isVip = (val === VIP_EXEC_CODE);
+        localStorage.setItem('km_unlocked', isVip ? 'vip' : 'std');
+        applyTierAccess(isVip);
+        showToast(isVip ? 'Tier 4 Fractional Marketing Executive VIP Suite unlocked!' : 'Master Marketer Studio unlocked!');
+      } else {
+        showToast('Invalid access code. Enter KINGDOM2026 or KINGDOMVIP3K.');
+      }
+    }
+
+    function applyTierAccess(isVip) {
+      document.getElementById('member-gate').style.display = 'none';
+      document.getElementById('studio-shell').classList.add('unlocked');
+      document.getElementById('inv-locked-banner').style.display = isVip ? 'none' : 'block';
+      document.getElementById('inv-unlocked-area').style.display = isVip ? 'block' : 'none';
+      document.getElementById('ai-tier-badge').innerText = isVip
+        ? 'HIGH-TECH VOICE AI EXECUTIVE ASSISTANT · TIER 4 VIP SUITE ACTIVE'
+        : 'AI EXECUTIVE STRATEGIST · UPGRADE TO TIER 4 ($3,000) FOR LIVE INVENTORY ALERTS';
+      renderCrm(); renderInv(); buildMasterSystem();
+    }
+
+    function changeStep(delta) {
+      if (delta === 1 && currentStep === 7) { buildMasterSystem(); return; }
+      currentStep = Math.min(7, Math.max(1, currentStep + delta));
+      for (let i = 1; i <= 7; i++) {
+        document.getElementById('step-' + i).style.display = (i === currentStep) ? 'block' : 'none';
+      }
+      document.getElementById('coach-step-label').innerText = coachPrompts[currentStep - 1].label;
+      document.getElementById('coach-question').innerText = coachPrompts[currentStep - 1].q;
+      document.getElementById('coach-progress').style.width = ((currentStep / 7) * 100) + '%';
+      document.getElementById('prev-step-btn').style.display = currentStep > 1 ? 'inline-block' : 'none';
+      document.getElementById('next-step-btn').innerText = currentStep === 7 ? 'Build Complete Master System' : 'Next Step ▶';
+    }
+
+    function scanCompetitors(mode) {
+      const industry = document.getElementById('biz-industry').value;
+      const loc = document.getElementById('biz-audience').value.trim() || 'Houston TX';
+      if (mode === 'maps') window.open('https://google.com' + encodeURIComponent(industry + ' near ' + loc + ' reviews'), '_blank', 'noopener');
+      else if (mode === 'prices') window.open('https://google.com' + encodeURIComponent(industry + ' menu prices specials ' + loc), '_blank', 'noopener');
+      else window.open('https://facebook.com' + encodeURIComponent(industry.split('&')[0].trim()), '_blank', 'noopener');
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        uploadedLogoUrl = ev.target.result;
+        document.getElementById('logo-preview').innerHTML = '<img src="' + uploadedLogoUrl + '" alt="Logo" />';
+        const sl = document.getElementById('stage-logo'); sl.src = uploadedLogoUrl; sl.style.display = 'block';
+      };
+      r.readAsDataURL(file);
+    }
+
+    function handlePhotosUpload(e) {
+      const files = Array.from(e.target.files).slice(0, 4); if (!files.length) return;
+      uploadedPhotoUrls = []; const strip = document.getElementById('photos-preview'); strip.innerHTML = '';
+      files.forEach(f => {
+        const r = new FileReader();
+        r.onload = ev => {
+          uploadedPhotoUrls.push(ev.target.result);
+          const img = document.createElement('img'); img.src = ev.target.result; strip.appendChild(img); renderScene();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+
+    function renderScene() {
+      const stage = document.getElementById('commercial-stage');  stage.style.backgroundImage = uploadedPhotoUrls.length ? "url('" + uploadedPhotoUrls[currentSceneIdx % uploadedPhotoUrls.length] + "')" : 'none';
+      if (!commercialScenes.length) return;
+      const s = commercialScenes[currentSceneIdx];
+      document.getElementById('stage-tag').innerText = s.tag;
+      document.getElementById('stage-headline').innerText = s.headline;
+      document.getElementById('stage-caption').innerText = s.caption;
+    }
+
+    function nextScene() { if (commercialScenes.length) { currentSceneIdx = (currentSceneIdx + 1) % commercialScenes.length; renderScene(); } }
+    function prevScene() { if (commercialScenes.length) { currentSceneIdx = (currentSceneIdx - 1 + commercialScenes.length) % commercialScenes.length; renderScene(); } }
+    function togglePlayCommercial() {
+      const btn = document.getElementById('play-btn');
+      if (playTimer) { clearInterval(playTimer); playTimer = null; btn.innerText = '▶ 24/7 Loop'; }
+      else if (commercialScenes.length) { btn.innerText = '⏸ Pause Loop'; playTimer = setInterval(nextScene, 3000); }
+    }
+
+    function sharePromoNative() {
+      const name = document.getElementById('biz-name').value.trim() || 'Kingdom Marketers LLC';
+      const offer = document.getElementById('biz-offer').value.trim() || 'Signature VIP Special';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Order or Book Today';
+      const text = name + ' VIP ' + promoDays + '-Day Special: ' + offer + ' — Use Code KINGDOMVIP! ' + cta;
+      if (navigator.share) navigator.share({ title: name, text: text }).catch(() => {});
+      else { navigator.clipboard.writeText(text); showToast('Promo share text copied! Ready to paste into Instagram, Facebook, or SMS.'); }
+    }
+
+    function downloadEndCard() {
+      const name = document.getElementById('biz-name').value.trim() || 'Kingdom Marketers LLC';
+      const offer = document.getElementById('biz-offer').value.trim() || 'Signature VIP Special';
+      const bonus = document.getElementById('biz-guarantee').value.trim() || 'VIP Bonus Included';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Order or Book Today';
+      const ctx = document.getElementById('promo-canvas').getContext('2d');
+      const loadImg = src => new Promise(res => {
+        if (!src) return res(null);
+        const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src;
+      });
+      Promise.all([loadImg(uploadedPhotoUrls[0] || ''), loadImg(uploadedLogoUrl || '')]).then(([bg, logo]) => {
+        ctx.fillStyle = '#1b0a33'; ctx.fillRect(0, 0, 1080, 1080);
+        if (bg) { ctx.drawImage(bg, 0, 0, 1080, 1080); ctx.fillStyle = 'rgba(27,10,51,0.74)'; ctx.fillRect(0, 0, 1080, 1080); }
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 14; ctx.strokeRect(36, 36, 1008, 1008);
+        let y = 320; if (logo) { ctx.drawImage(logo, 450, 100, 180, 180); y = 365; }
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 50px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(name.slice(0, 30), 540, y);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(offer.length > 52 ? offer.slice(0, 49) + '...' : offer, 540, y + 90);
+        ctx.fillStyle = '#fde047'; ctx.font = '600 27px sans-serif';
+        ctx.fillText(promoDays + '-DAY SPECIAL • CODE: KINGDOMVIP', 540, y + 165);
+        ctx.fillText(bonus.slice(0, 42), 540, y + 215);
+        ctx.fillStyle = '#7e22ce'; ctx.fillRect(200, 745, 680, 96);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.strokeRect(200, 745, 680, 96);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(cta.slice(0, 34), 540, 805);
+        ctx.fillStyle = '#d8b4fe'; ctx.font = '22px sans-serif';
+        ctx.fillText('Powered by Kingdom Marketers LLC • Turning Local Businesses Into Market Leaders', 540, 980);
+        const a = document.createElement('a'); a.download = name.replace(/[^a-zA-Z0-9]/g, '_') + '_Promo_Flyer.png';
+        a.href = document.getElementById('promo-canvas').toDataURL('image/png'); a.click();
+      });
+    }
+
+    function buildClientWebsiteHtml() {
+      const name = document.getElementById('biz-name').value.trim() || 'Your Business';
+      const industry = document.getElementById('biz-industry').value;
+      const offer = document.getElementById('biz-offer').value.trim() || 'Our Signature Offer';
+      const bonus = document.getElementById('biz-guarantee').value.trim() || '100% Satisfaction Guarantee';
+      const audience = document.getElementById('biz-audience').value.trim() || 'Local Customers';
+      const pain = document.getElementById('biz-pain').value.trim() || 'getting fast, dependable results';
+      const sVal = document.getElementById('swot-s').value.trim() || 'Quality, care, and trusted service';
+      const price = parseFloat(document.getElementById('biz-price').value) || 25;
+      const cta = document.getElementById('biz-cta').value.trim() || 'Contact Us Today';
+      const aff = localStorage.getItem('km_domain_aff') || 'https://namecheap.com';
+      const logoTag = uploadedLogoUrl ? '<img src="' + uploadedLogoUrl + '" alt="Logo" style="width:76px;height:76px;object-fit:cover;border-radius:14px;border:2px solid #facc15;margin-bottom:12px;" />' : '';
+      const photoTag = uploadedPhotoUrls[0] ? '<img src="' + uploadedPhotoUrls[0] + '" alt="Featured" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid #facc15;margin:16px 0;" />' : '';
+      return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + '</title>' +
+        '<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(135deg,#2e1065,#3b0764);color:#2e1065;padding:28px 16px;line-height:1.6}' +
+        '.wrap{max-width:760px;margin:0 auto;background:#f3e8ff;border:2px solid #facc15;border-radius:20px;padding:32px 22px;text-align:center}' +
+        '.badge{display:inline-block;background:#e9d5ff;color:#4c1d95;border:1px solid #a855f7;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px}' +
+        'h1{color:#2e1065;font-size:2rem;margin-bottom:8px}h2{font-size:1.35rem;margin:14px 0 8px}.card{background:#ffffff;border:1px solid #c084fc;border-radius:14px;padding:16px;margin:14px 0;text-align:left}' +
+        'input{width:100%;padding:10px;border-radius:8px;border:1px solid #c084fc;background:#faf5ff;color:#1e1b4b;margin:6px 0 10px}' +
+        '.btn{display:inline-block;width:100%;margin-top:8px;background:linear-gradient(135deg,#facc15,#eab308);color:#1e1b4b;padding:14px 24px;border-radius:12px;font-weight:800;font-size:1rem;border:none;cursor:pointer}' +
+        '.foot{margin-top:24px;padding-top:14px;border-top:1px solid #d8b4fe;font-size:12px;color:#581c87}</style></head><body><div class="wrap">' +
+        logoTag + '<div class="badge">' + industry + ' • Serving ' + audience + '</div><h1>' + name + '</h1>' +
+        '<p>Tired of ' + pain + '? Discover why ' + audience + ' choose ' + name + '.</p>' + photoTag +
+        '<div class="card"><strong style="color:#6b21a8;">' + promoDays + '-DAY VIP OFFER ($' + price.toFixed(2) + '):</strong><h2>' + offer + '</h2>' +
+        '<p><strong>Included VIP Bonus:</strong> ' + bonus + ' (Mention Code: <strong>KINGDOMVIP</strong>)</p>' +
+        '<p style="margin-top:8px;"><strong>Why Choose Us:</strong> ' + sVal + '</p></div>' +
+        '<div class="card"><strong style="color:#6b21a8;">CLAIM THIS OFFER NOW:</strong>' +
+        '<input id="cn" placeholder="Your Full Name" /><input id="cp" placeholder="Your Phone Number" />' +
+        '<button class="btn" onclick="alert(\'Thank you, \' + (document.getElementById(\'cn\').value || \'VIP Guest\') + \'! ' + cta.replace(/'/g, '') + '\')">' + cta + '</button></div>' +
+        '<div class="foot">Website created with Kingdom Marketers LLC • <a href="' + aff + '" style="color:#4c1d95;font-weight:700;">Register Your Custom .com Domain</a></div></div></body></html>';
+    }
+
+    function previewClientSite() { const w = window.open('', '_blank'); w.document.open(); w.document.write(buildClientWebsiteHtml()); w.document.close(); }
+    function downloadClientSite() {
+      const name = document.getElementById('biz-name').value.trim() || 'Your Business';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buildClientWebsiteHtml()], { type: 'text/html' }));
+      a.download = name.replace(/[^a-zA-Z0-9]/g, '_') + '_Website.html'; a.click();
+      showToast('Website file (.html) downloaded!');
+    }
+
+    function setPromoDays(days) {
+      promoDays = days;
+      document.getElementById('btn-7day').classList.toggle('gold', days === 7);
+      document.getElementById('btn-14day').classList.toggle('gold', days === 14);
+      buildMasterSystem(); showToast('Switched to ' + days + '-Day Promotion!');
+    }
+
+    function spinNewPromo() {
+      promoCycleIdx = (promoCycleIdx + 1) % promoAngles.length;
+      buildMasterSystem(); switchTab('offer', document.querySelectorAll('.tab-btn')[1]);
+      showToast('Generated fresh ' + promoDays + '-day promotion!');
+    }
+
+
+
+
     const STUDIO_CODE = 'KINGDOM2026';
     const VIP_EXEC_CODE = 'KINGDOMVIP3K';
     let currentStep = 1;
