@@ -881,15 +881,234 @@
     function setPromoDays(days) {
       promoDays = days;
       document.getElementById('btn-7day').classList.toggle('gold', days === 7);
-      document.getElementById('btn-14day').classList.toggle('gold', days === 14);
-      buildMasterSystem(); showToast('Switched to ' + days + '-Day Promotion!');
+      document.getElementById('btn-14day').classList.toggle('gold', days === 14);    function addCrmLead() {
+      const n = document.getElementById('crm-name').value.trim(), p = document.getElementById('crm-phone').value.trim();
+      if (!n || !p) { showToast('Enter customer name and phone/email first.'); return; }
+      crmLeads.unshift({ name: n, contact: p, date: new Date().toLocaleDateString() });
+      localStorage.setItem('km_crm_leads', JSON.stringify(crmLeads));
+      document.getElementById('crm-name').value = ''; document.getElementById('crm-phone').value = '';
+      renderCrm(); showToast('Lead added to CRM!');
     }
 
-    function spinNewPromo() {
-      promoCycleIdx = (promoCycleIdx + 1) % promoAngles.length;
-      buildMasterSystem(); switchTab('offer', document.querySelectorAll('.tab-btn')[1]);
-      showToast('Generated fresh ' + promoDays + '-day promotion!');
+    function renderCrm() {
+      const box = document.getElementById('crm-list'); if (!box) return;
+      if (!crmLeads.length) { box.innerHTML = '<p style="font-size:0.8rem;color:#581c87;margin-top:8px;">No leads logged yet—add your first customer above.</p>'; return; }
+      const biz = document.getElementById('biz-name').value.trim() || 'our business';
+      const offer = document.getElementById('biz-offer').value.trim() || 'our VIP special';
+      box.innerHTML = crmLeads.map(l => {
+        const msg = encodeURIComponent('Hi ' + l.name.split(' ')[0] + ', it is ' + biz + '! Thanks for checking out ' + offer + '. Reply YES to claim your KINGDOMVIP bonus!');
+        return '<div class="crm-row"><div><strong>' + l.name + '</strong> • ' + l.contact + ' (' + l.date + ')</div><a class="stage-btn gold" href="sms:' + l.contact + '?body=' + msg + '">📱 5-Min Text</a></div>';
+      }).join('');
     }
+
+    function sendPromoSms() {
+      const biz = document.getElementById('biz-name').value.trim() || 'Kingdom Marketers';
+      const offer = document.getElementById('biz-offer').value.trim() || 'our VIP Special';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Reply VIP to claim';
+      window.location.href = 'sms:?body=' + encodeURIComponent(biz + ' ' + promoDays + '-Day VIP Alert: ' + offer + ' + Free Bonus with code KINGDOMVIP! ' + cta);
+    }
+
+    function exportCrmCsv() {
+      if (!crmLeads.length) { showToast('Add at least one lead before exporting CSV.'); return; }
+      const rows = ['Name,Contact,Date'].concat(crmLeads.map(l => '"' + l.name + '","' + l.contact + '","' + l.date + '"'));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'Kingdom_CRM_Leads.csv'; a.click();
+    }
+
+    function addInvItem() {
+      const item = document.getElementById('inv-item').value.trim(), qty = parseInt(document.getElementById('inv-qty').value), min = parseInt(document.getElementById('inv-min').value) || 20;
+      if (!item || isNaN(qty)) { showToast('Enter item name and current stock quantity.'); return; }
+      invItems.push({ item: item, qty: qty, min: min }); localStorage.setItem('km_inv_items', JSON.stringify(invItems));
+      document.getElementById('inv-item').value = ''; document.getElementById('inv-qty').value = '';
+      renderInv(); buildMasterSystem();
+    }
+
+    function deductDailySales() {
+      const sold = parseInt(document.getElementById('inv-sold-batch').value);
+      if (isNaN(sold) || sold <= 0 || !invItems.length) { showToast('Add inventory items first, then enter units sold today.'); return; }
+      invItems = invItems.map(i => ({ ...i, qty: Math.max(0, i.qty - sold) }));
+      localStorage.setItem('km_inv_items', JSON.stringify(invItems)); document.getElementById('inv-sold-batch').value = '';
+      renderInv(); buildMasterSystem();
+      const low = invItems.filter(i => i.qty <= i.min);
+      if (low.length) { setAiText('RESTOCK ALERT: ' + low.map(x => x.item + ' (' + x.qty + ' left)').join(', ') + ' hit low-stock threshold!'); speakAiReply(); }
+      else { showToast('Deducted ' + sold + ' daily units from stock!'); }
+    }
+
+    function restockOne(idx) { invItems[idx].qty += 25; localStorage.setItem('km_inv_items', JSON.stringify(invItems)); renderInv(); buildMasterSystem(); }
+
+    function renderInv() {
+      const box = document.getElementById('inv-list'); if (!box) return;
+      if (!invItems.length) { box.innerHTML = '<p style="font-size:0.8rem;color:#581c87;margin-top:8px;">Add your key menu portions, boxes, or supplies above to track live stock.</p>'; return; }
+      box.innerHTML = invItems.map((i, idx) => {
+        const isLow = i.qty <= i.min;
+        return '<div class="inv-row ' + (isLow ? 'low' : '') + '"><div><strong>' + i.item + '</strong>: ' + i.qty + ' in stock (Alert at ' + i.min + ') ' +
+          (isLow ? '<span class="badge-low">RESTOCK NEEDED</span>' : '<span class="badge-ok">STOCK OK</span>') + '</div><button class="stage-btn" onclick="restockOne(' + idx + ')">+25 Restock</button></div>';
+      }).join('');
+    }
+
+    function setAiText(txt) { document.getElementById('ai-reply').innerText = txt; }
+    function speakAiReply() {
+      if (!('speechSynthesis' in window)) { showToast('Voice playback not supported in this browser.'); return; }
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('ai-reply').innerText));
+    }
+
+    function startVoiceMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Voice mic works in Chrome/Edge—type your question in the box anytime!'); return; }
+      const rec = new SR(); rec.onresult = e => { document.getElementById('ai-question').value = e.results[0][0].transcript; askExecutiveAI(); };
+      rec.start(); showToast('Listening... speak your marketing question now.');
+    }
+
+    function runDailyBriefing() {
+      const biz = document.getElementById('biz-name').value.trim() || 'your business';
+      const low = invItems.filter(i => i.qty <= i.min);
+      const invNote = low.length ? ' First, restock ' + low.map(x => x.item).join(' and ') + ' immediately.' : ' Your tracked stock levels look healthy.';
+      setAiText('Daily Executive Briefing for ' + biz + ': 1) Post your 1080x1080 Promo Flyer and run your 24/7 Commercial Loop during peak hours. 2) Send 5-minute SMS follow-ups to every new lead in Tab 5.' + invNote);
+      speakAiReply();
+    }
+
+    function askExecutiveAI() {
+      const q = document.getElementById('ai-question').value.trim().toLowerCase();
+      const biz = document.getElementById('biz-name').value.trim() || 'your business';
+      const offer = document.getElementById('biz-offer').value.trim() || 'your signature offer';
+      const bonus = document.getElementById('biz-guarantee').value.trim() || 'a free bonus add-on';
+      let ans = 'For ' + biz + ', focus on bundling ' + bonus + ' with ' + offer + ' instead of cutting prices, and launch a ' + promoDays + '-day promo with code KINGDOMVIP.';
+      if (q.includes('slow') || q.includes('tuesday') || q.includes('wednesday')) ans = 'To fill slow weekdays at ' + biz + ', switch to a 7-Day Flash Promo offering ' + bonus + ' Tuesday through Thursday, and blast your VIP list in Tab 5.';
+      else if (q.includes('inventory') || q.includes('stock')) ans = 'Check your projected ' + promoDays + '-day promo units in Tab 2 against your live stock in Tab 6 before launching ads.';
+      else if (q.includes('price') || q.includes('competitor')) ans = 'Use the 3 Competitor Scanner buttons in Tab 1 to check local prices, then anchor ' + offer + ' with ' + bonus + '.';
+      setAiText(ans); document.getElementById('ai-question').value = '';
+    }
+
+    function calcKPI() {
+      const price = parseFloat(document.getElementById('biz-price').value) || 25;
+      const goal = parseInt(document.getElementById('biz-goal').value) || 60;
+      const spend = parseFloat(document.getElementById('kpi-spend').value) || 0;
+      const leads = parseFloat(document.getElementById('kpi-leads').value) || 0;
+      const sales = parseFloat(document.getElementById('kpi-sales').value) || 0;
+      const cpl = leads > 0 ? (spend / leads).toFixed(2) : '0.00';
+      const close = leads > 0 ? Math.round((sales / leads) * 100) : 0;
+      const rev = sales * price;
+      const roas = spend > 0 ? (rev / spend).toFixed(1) + 'x' : '∞';
+      document.getElementById('res-cpl').innerText = '$' + cpl;
+      document.getElementById('res-close').innerText = close + '%';
+      document.getElementById('res-roas').innerText = roas;
+      const name = document.getElementById('biz-name').value.trim() || 'Your Business';
+      generatedAssets.kpi = '=== 7. WEEKLY MARKETING ANALYTICS & ROAS SCOREBOARD (' + name.toUpperCase() + ') ===\n' +
+        '30-Day Revenue Goal: $' + (price * goal).toLocaleString() + ' (' + goal + ' sales @ $' + price.toFixed(2) + ')\n' +
+        '• Weekly Ad Spend: $' + spend.toFixed(2) + ' → ' + leads + ' Leads ($' + cpl + ' Cost Per Lead)\n' +
+        '• Weekly Closed Sales: ' + sales + ' (' + close + '% Close Rate) = $' + rev.toFixed(2) + ' Revenue (' + roas + ' ROAS)';
+      if (activeTab === 'kpi') renderCurrentTab();
+    }
+ function buildMasterSystem() {
+      const name = document.getElementById('biz-name').value.trim() || 'Your Business';
+      const industry = document.getElementById('biz-industry').value;
+      const audience = document.getElementById('biz-audience').value.trim() || 'local buyers';
+      const offer = document.getElementById('biz-offer').value.trim() || 'our signature offer';
+      const guarantee = document.getElementById('biz-guarantee').value.trim() || 'VIP Bonus Add-On + 100% Satisfaction Guarantee';
+      const pain = document.getElementById('biz-pain').value.trim() || 'wasting time and money without clear results';
+      const objection = document.getElementById('biz-objection').value.trim() || 'Is it worth the price?';
+      const sVal = document.getElementById('swot-s').value.trim() || 'Superior quality, personal care, and fast turnaround';
+      const wVal = document.getElementById('swot-w').value.trim() || 'Slow off-peak traffic and manual follow-up';
+      const oVal = document.getElementById('swot-o').value.trim() || 'High local demand for ' + industry.toLowerCase();
+      const tVal = document.getElementById('swot-t').value.trim() || 'Larger competitors and discount shoppers';
+      const compNotes = document.getElementById('comp-notes').value.trim();
+      const channel = document.getElementById('biz-channel').value;
+      const cta = document.getElementById('biz-cta').value.trim() || 'Order or book today';
+      const price = parseFloat(document.getElementById('biz-price').value) || 25;
+      const unitCost = parseFloat(document.getElementById('biz-cost').value) || 7;
+      const goal = parseInt(document.getElementById('biz-goal').value) || 60;
+      const lowComp = (price * 0.82).toFixed(2), highComp = (price * 1.35).toFixed(2);
+      const promo = promoAngles[promoCycleIdx];
+      const promoUnits = Math.max(8, Math.round(goal * (promoDays === 7 ? 0.35 : 0.65)));
+      const promoGross = (promoUnits * price).toFixed(2);
+      const promoNet = (promoUnits * Math.max(0, price - unitCost)).toFixed(2);
+      const repeatLtv = (promoUnits * 0.4 * Math.max(0, price - unitCost) * 2).toFixed(2);
+
+      document.getElementById('card-s').innerText = sVal;
+      document.getElementById('card-w').innerText = wVal;
+      document.getElementById('card-o').innerText = oVal;
+      document.getElementById('card-t').innerText = tVal;
+
+      generatedAssets.swot = '=== 1. EXECUTIVE SWOT & LIVE COMPETITOR PRICING AUDIT (' + name.toUpperCase() + ') ===\n\n' +
+        '• STRENGTHS: ' + sVal + '\n• WEAKNESSES: ' + wVal + '\n• OPPORTUNITIES: ' + oVal + ' (Target: ' + audience + ')\n• THREATS: ' + tVal + ' — Defended via "' + guarantee + '"\n\n' +
+        'COMPETITOR MARKET PRICING BENCHMARK:\n' + (compNotes ? '• Verified Local Competitor Note: ' + compNotes + '\n' : '') +
+        '• Budget Local Competitors: ~$' + lowComp + ' | Your Offer: $' + price.toFixed(2) + ' + VIP Bonus | Premium Tier: ~$' + highComp + '+';
+
+      generatedAssets.offer = '=== 2. ' + promoDays + '-DAY PROMOTION, NET PROFIT & INVENTORY PREP ALERT ===\n\n' +
+        'CAMPAIGN (' + promoDays + ' DAYS): ' + promo.title + '\n• HOOK: ' + promo.hook + '\n• OFFER: ' + offer + ' ($' + price.toFixed(2) + ') + ' + guarantee + ' (Code: KINGDOMVIP)\n\n' +
+        'PROJECTED INCOME & NET PROFIT AFTER SUPPLY COST:\n• Projected ' + promoDays + '-Day Orders: ' + promoUnits + ' units = $' + promoGross + ' Gross Sales\n' +
+        '• Net Profit After Supply Cost ($' + unitCost.toFixed(2) + '/unit): $' + promoNet + '\n• 90-Day Repeat Customer Net Value: +$' + repeatLtv + '\n\n' +
+        'INVENTORY & PREP ALERT:\n• Stock at least +' + promoUnits + ' extra units of "' + offer + '" AND +' + promoUnits + ' bonus add-ons before launching!';
+
+      commercialScenes = [
+        { tag: 'SCENE 1 OF 4 · 3-SEC HOOK (0:00 - 0:10)', headline: 'Attention ' + audience, caption: 'Voiceover: "Tired of ' + pain + '? Here is what ' + audience + ' are raving about."' },
+        { tag: 'SCENE 2 OF 4 · SIGNATURE OFFER (0:10 - 0:25)', headline: name + ' · ' + offer, caption: 'Voiceover: "Known for ' + sVal + ', try our ' + offer + ' for just $' + price.toFixed(2) + '."' },
+        { tag: 'SCENE 3 OF 4 · ' + promoDays + '-DAY VIP BONUS (0:25 - 0:35)', headline: guarantee, caption: 'Voiceover: "Mention code KINGDOMVIP during this ' + promoDays + '-day event for ' + guarantee + '."' },
+        { tag: 'SCENE 4 OF 4 · CALL TO ACTION (0:35 - 0:45)', headline: name + ' · Claim Yours Today', caption: 'Voiceover: "' + cta + ' before this ' + promoDays + '-day promo ends!"' }
+      ];
+      currentSceneIdx = 0; renderScene();
+
+      generatedAssets.commercial = '=== 3. 24/7 LOOPING COMMERCIAL SCRIPT (' + name.toUpperCase() + ') ===\n\n' +
+        '[0:00 - 0:10 HOOK] "Tired of ' + pain + '? You deserve dependable ' + industry.toLowerCase() + ' that delivers."\n' +
+        '[0:10 - 0:25 OFFER] "Meet ' + name + '. Known for ' + sVal + ', try our ' + offer + ' ($' + price.toFixed(2) + ')."\n' +
+        '[0:25 - 0:35 VIP BONUS] "Use code KINGDOMVIP for ' + guarantee + '."\n[0:35 - 0:45 CTA] "' + cta + ' today!"';
+
+      generatedAssets.funnel = '=== 4. CLIENT WEBSITE PREVIEW, EXPORT & AD COPY ===\n\nCHANNEL: ' + channel + ' | TARGET: ' + audience + '\n' +
+        'AD HEADLINE: ' + sVal + ' | ' + name + ' ($' + price.toFixed(2) + ')\nAD BODY: Attention ' + audience + '! ' + name + ' is offering ' + offer + ' + ' + guarantee + ' for ' + promoDays + ' days only. ' + cta + '.';
+
+      generatedAssets.followup = '=== 5. CUSTOMER FOLLOW-UP (CRM) & TEXT BLAST SCRIPTS ===\n\n' +
+        '1. PROMO TEXT BLAST:\n"' + name + ' ' + promoDays + '-Day VIP Alert: ' + offer + ' + ' + guarantee + ' with code KINGDOMVIP! ' + cta + '"\n\n' +
+        '2. 5-MINUTE SPEED-TO-LEAD REPLY:\n"Hi [First Name], it is ' + name + '! Thanks for claiming code KINGDOMVIP for ' + offer + '. Ready to ' + cta + '?"\n\n' +
+        '3. OBJECTION HANDLER ("' + objection + '"):\n"That is why we include ' + guarantee + '—so you get real value from day one."';
+
+      const lowStock = invItems.filter(i => i.qty <= i.min);
+      generatedAssets.inventory = '=== 6. RUNNING INVENTORY & AUTO-RESTOCK REPORT (' + name.toUpperCase() + ') ===\n\n' +
+        '• Tracked Items: ' + invItems.length + '\n• Low-Stock Warnings: ' + (lowStock.length ? lowStock.map(x => x.item + ' (' + x.qty + ' left)').join(', ') : 'None — all tracked stock is healthy.') + '\n' +
+        '• Upcoming ' + promoDays + '-Day Promo Stock Requirement: At least ' + promoUnits + ' units of "' + offer + '" + ' + promoUnits + ' bonus add-ons.';
+
+      calcKPI(); renderCrm(); renderCurrentTab();
+    }
+
+    function switchTab(tab, btn) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      document.getElementById('panel-swot').classList.toggle('visible', activeTab === 'swot');
+      document.getElementById('panel-offer').classList.toggle('visible', activeTab === 'offer');
+      document.getElementById('commercial-stage').classList.toggle('visible', activeTab === 'commercial');
+      document.getElementById('panel-crm').classList.toggle('visible', activeTab === 'followup');
+      document.getElementById('panel-inventory').classList.toggle('visible', activeTab === 'inventory');
+      document.getElementById('panel-kpi').classList.toggle('visible', activeTab === 'kpi');
+      if (generatedAssets[activeTab]) document.getElementById('output-box').innerText = generatedAssets[activeTab];
+    }
+
+    function copyOutput() {
+      navigator.clipboard.writeText(document.getElementById('output-box').innerText);
+      const btn = document.getElementById('copy-btn'); btn.innerText = 'Copied!';
+      setTimeout(() => { btn.innerText = 'Copy Text'; }, 1600);
+    }
+
+    document.getElementById('stripe-monthly-url').value = localStorage.getItem('km_stripe_monthly') || '';
+    document.getElementById('stripe-dfy-url').value = localStorage.getItem('km_stripe_dfy') || '';
+    document.getElementById('stripe-vip1k-url').value = localStorage.getItem('km_stripe_vip1k') || '';
+    document.getElementById('stripe-vip3k-url').value = localStorage.getItem('km_stripe_vip3k') || '';
+    document.getElementById('stripe-care-url').value = localStorage.getItem('km_stripe_care') || '';
+    document.getElementById('domain-aff-url').value = localStorage.getItem('km_domain_aff') || '';
+    document.getElementById('pos-aff-url').value = localStorage.getItem('km_pos_aff') || '';
+    document.getElementById('exec-email-url').value = localStorage.getItem('km_exec_email') || '';
+    updatePosVisibility();
+    const savedMode = localStorage.getItem('km_unlocked');
+    if (savedMode === 'vip' || savedMode === 'std') applyTierAccess(savedMode === 'vip');
+  </script>
+</body>
+</html>
+
+
+   
 
 
 
