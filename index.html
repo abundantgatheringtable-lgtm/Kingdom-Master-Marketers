@@ -3,121 +3,243 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kingdom Marketers LLC — Master Marketer Agency &amp; Commercial Studio</title>
+  <title>Kingdom Marketers LLC — Fractional Marketing Executive &amp; Growth Studio</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #0b0b10; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.55; padding: 20px 16px 56px; }
+    body {
+      background: linear-gradient(135deg, #1b0a33 0%, #2e1065 52%, #140726 100%);
+      color: #f8fafc; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6; padding: 20px 16px 64px; min-height: 100vh;
+    }
     .container { max-width: 1140px; margin: 0 auto; }
-    .navbar, .panel, .price-card, .stripe-drawer, .gate-box { background: #14141d; border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 16px; padding: 20px; }
-    .navbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #6d28d9, #3b0764); border: 1px solid #eab308; display: flex; align-items: center; justify-content: center; }
-    .brand-name { font-size: 1.15rem; font-weight: 800; color: #fff; }
-    .brand-tag { font-size: 0.78rem; color: #fde047; font-weight: 600; }
-    .btn-stripe-setup { background: rgba(99, 91, 255, 0.2); border: 1px solid #635bff; color: #c7d2fe; font-size: 0.8rem; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
-    .stripe-drawer { display: none; margin-bottom: 20px; border-color: #635bff; }
+    h1, h2 { font-family: 'Playfair Display', Georgia, serif; letter-spacing: -0.01em; }
+    .navbar, .panel, .price-card, .stripe-drawer, .gate-box, .step-card, .faq-item, .desk-box, .ai-assistant {
+      background: rgba(31, 13, 61, 0.94); border: 1px solid rgba(250, 204, 21, 0.42);
+      border-radius: 18px; padding: 22px; box-shadow: 0 12px 32px rgba(10, 4, 22, 0.5);
+    }
+    .navbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #7e22ce, #3b0764);
+      border: 1px solid #facc15; display: flex; align-items: center; justify-content: center;
+    }
+    .brand-name { font-size: 1.2rem; font-weight: 800; color: #fff; }
+    .brand-tag { font-size: 0.76rem; color: #fde047; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 0.85rem; flex-wrap: wrap; }
+    .nav-links a { color: #f3e8ff; text-decoration: none; font-weight: 600; }
+    .stripe-drawer { display: none; margin-bottom: 20px; border-color: #facc15; }
     .stripe-drawer.open { display: block; }
     .stripe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-items: end; margin-top: 10px; }
-    .hero { background: radial-gradient(circle at top right, #261844 0%, #14141d 68%); border: 1px solid rgba(234, 179, 8, 0.45); border-radius: 20px; padding: 32px 22px; margin-bottom: 22px; text-align: center; }
-    .hero h1 { font-size: 1.9rem; font-weight: 800; color: #fde047; margin-bottom: 8px; }
-    .hero p { color: #cbd5e1; max-width: 700px; margin: 0 auto 16px; font-size: 0.96rem; }
-    .btn-gold { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0b0b10; border: none; font-weight: 800; font-size: 0.9rem; padding: 11px 20px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-block; }
-    .toast { display: none; background: rgba(34, 197, 94, 0.16); border: 1px solid #22c55e; color: #86efac; padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 16px; }
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .price-card { display: flex; flex-direction: column; justify-content: space-between; padding: 18px; }
-    .price-card.featured { border-color: #eab308; background: radial-gradient(circle at top right, #23183d 0%, #14141d 75%); }
-    .plan-badge { display: inline-block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.15); color: #fde047; border: 1px solid rgba(234, 179, 8, 0.4); margin-bottom: 8px; width: fit-content; }
-    .plan-price { font-size: 1.75rem; font-weight: 800; color: #fde047; margin: 4px 0 10px; }
-    .plan-price span { font-size: 0.82rem; color: #94a3b8; font-weight: 500; }
-    .plan-list { list-style: none; margin-bottom: 16px; font-size: 0.84rem; color: #cbd5e1; }
-    .plan-list li { margin-bottom: 6px; padding-left: 15px; position: relative; }
+    .hero {
+      background: radial-gradient(circle at top right, #4c1d95 0%, rgba(28, 11, 56, 0.96) 70%);
+      border: 1px solid rgba(250, 204, 21, 0.55); border-radius: 22px;
+      padding: 40px 24px; margin-bottom: 24px; text-align: center;
+    }
+    .eyebrow {
+      display: inline-block; font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #fde047; background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45); padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 12px; line-height: 1.2; }
+    .hero h1 span { color: #fde047; }
+    .hero p { color: #e9d5ff; max-width: 740px; margin: 0 auto 22px; font-size: 1rem; }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn-gold {
+      background: linear-gradient(135deg, #facc15, #ca8a04); color: #140726; border: none;
+      font-weight: 800; font-size: 0.92rem; padding: 12px 22px; border-radius: 10px;
+      cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn-outline {
+      background: rgba(250, 204, 21, 0.08); border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fde047; font-weight: 700; font-size: 0.9rem; padding: 11px 20px; border-radius: 10px; text-decoration: none;
+    }
+    .trust-strip {
+      display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 22px;
+      padding-top: 16px; border-top: 1px solid rgba(250, 204, 21, 0.2); font-size: 0.8rem; color: #fde047; font-weight: 600;
+    }
+    .toast {
+      display: none; background: rgba(34, 197, 94, 0.22); border: 1px solid #4ade80;
+      color: #bbf7d0; padding: 11px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 16px;
+    }
+    .section-title { text-align: center; margin: 28px 0 18px; }
+    .section-title h2 { font-size: 1.65rem; color: #fde047; margin-bottom: 4px; }
+    .section-title p { font-size: 0.9rem; color: #e9d5ff; }
+    .steps-grid, .pricing-grid, .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .step-num { font-size: 0.74rem; font-weight: 800; color: #fde047; text-transform: uppercase; margin-bottom: 4px; }
+    .step-card h3 { font-size: 1rem; margin-bottom: 6px; color: #fff; }
+    .step-card p, .faq-item p { font-size: 0.84rem; color: #e9d5ff; }
+    .price-card { display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
+    .price-card.featured { border-color: #facc15; background: radial-gradient(circle at top right, #4c1d95 0%, rgba(28, 11, 56, 0.96) 80%); }
+    .plan-badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; background: rgba(250, 204, 21, 0.16);
+      color: #fde047; border: 1px solid rgba(250, 204, 21, 0.45); margin-bottom: 6px; width: fit-content;
+    }
+    .save-tag { font-size: 0.75rem; color: #4ade80; font-weight: 700; margin-bottom: 4px; }
+    .plan-price { font-size: 1.8rem; font-weight: 800; color: #fde047; margin: 2px 0 10px; }
+    .plan-price span { font-size: 0.82rem; color: #d8b4fe; font-weight: 500; }
+    .plan-list { list-style: none; margin-bottom: 18px; font-size: 0.83rem; color: #f3e8ff; }
+    .plan-list li { margin-bottom: 7px; padding-left: 16px; position: relative; }
     .plan-list li::before { content: "✓"; position: absolute; left: 0; color: #fde047; font-weight: 800; }
-    .btn-stripe { width: 100%; background: #635bff; color: #fff; border: none; font-weight: 800; font-size: 0.88rem; padding: 11px 12px; border-radius: 10px; cursor: pointer; }
-    .btn-stripe.vip { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0b0b10; }
-    .gate-box { text-align: center; border-color: #eab308; background: radial-gradient(circle at top, #22163b 0%, #14141d 75%); padding: 32px 20px; margin-bottom: 20px; }
-    .gate-row { display: flex; justify-content: center; gap: 10px; max-width: 420px; margin: 14px auto 8px; flex-wrap: wrap; }
+    .btn-stripe {
+      width: 100%; background: #7e22ce; color: #fff; border: 1px solid #facc15; font-weight: 800;
+      font-size: 0.88rem; padding: 12px; border-radius: 10px; cursor: pointer;
+    }
+    .btn-stripe.vip { background: linear-gradient(135deg, #facc15, #ca8a04); color: #140726; border: none; }
+    .care-banner {
+      background: rgba(36, 15, 71, 0.9); border: 1px dashed #facc15; border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 26px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .desk-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-bottom: 28px; }
+    @media (max-width: 820px) { .desk-grid { grid-template-columns: 1fr; } }
+    .desk-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .desk-form-row { grid-template-columns: 1fr; } }
+    .direct-card {
+      background: #240f47; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px;
+      padding: 14px; margin-bottom: 10px;
+    }
+    .direct-card h4 { color: #fde047; font-size: 0.9rem; margin-bottom: 4px; }
+    .direct-card p { font-size: 0.83rem; color: #e9d5ff; margin-bottom: 8px; }
+    .gate-box {
+      text-align: center; border-color: #facc15;
+      background: radial-gradient(circle at top, #4c1d95 0%, rgba(28, 11, 56, 0.96) 75%);
+      padding: 34px 20px; margin-bottom: 26px;
+    }
+    .gate-row { display: flex; justify-content: center; gap: 10px; max-width: 440px; margin: 14px auto 8px; flex-wrap: wrap; }
     .gate-row input { flex: 1; min-width: 180px; text-align: center; font-weight: 700; letter-spacing: 0.06em; }
-    .workspace { display: none; grid-template-columns: 1fr 1.35fr; gap: 18px; }
-    .workspace.unlocked { display: grid; }
-    @media (max-width: 860px) { .workspace.unlocked { grid-template-columns: 1fr; } }
-    .coach-bubble { background: #1c1c28; border-left: 4px solid #eab308; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.87rem; color: #f1f5f9; }
+    .studio-shell { display: none; }
+    .studio-shell.unlocked { display: block; }
+    .ai-assistant {
+      border-color: #facc15; margin-bottom: 18px;
+      background: radial-gradient(circle at left, #4c1d95 0%, rgba(24, 9, 46, 0.96) 70%);
+    }
+    .ai-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .ai-orb-wrap { display: flex; align-items: center; gap: 12px; }
+    .ai-orb {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: radial-gradient(circle, #fde047 0%, #9333ea 68%, #2e1065 100%);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.75); border: 2px solid #fde047;
+    }
+    .ai-reply {
+      background: #1b0a33; border-left: 4px solid #facc15; border-radius: 10px;
+      padding: 11px 14px; font-size: 0.86rem; color: #f3e8ff; margin-bottom: 10px;
+    }
+    .ai-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ai-bar input { flex: 1; min-width: 200px; margin-bottom: 0; }
+    .workspace { display: grid; grid-template-columns: 1fr 1.38fr; gap: 18px; margin-bottom: 28px; }
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+    .coach-bubble {
+      background: #240f47; border-left: 4px solid #facc15; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px; font-size: 0.87rem; color: #f3e8ff;
+    }
     .coach-step-label { font-size: 0.74rem; font-weight: 800; color: #fde047; text-transform: uppercase; margin-bottom: 4px; }
-    .progress-bar { height: 6px; background: #1c1c28; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #6d28d9, #eab308); width: 14%; transition: width 0.25s; }
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
-    input[type="text"], input[type="url"], input[type="number"], select, textarea { width: 100%; background: #1c1c28; border: 1px solid rgba(139, 92, 246, 0.35); color: #fff; padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 0.88rem; margin-bottom: 10px; }
-    textarea { resize: vertical; min-height: 64px; }
-    .swot-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 520px) { .swot-inputs { grid-template-columns: 1fr; } }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .chip { background: rgba(109, 40, 217, 0.25); border: 1px solid rgba(139, 92, 246, 0.5); color: #e9d5ff; font-size: 0.74rem; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
-    .coach-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
-    .btn-secondary { background: #1c1c28; border: 1px solid rgba(139, 92, 246, 0.4); color: #cbd5e1; font-weight: 700; font-size: 0.88rem; padding: 11px 16px; border-radius: 10px; cursor: pointer; }
-    .btn-generate { flex: 1; background: linear-gradient(135deg, #6d28d9, #4c1d95); border: 1px solid #eab308; color: #fff; font-weight: 800; font-size: 0.9rem; padding: 11px 16px; border-radius: 10px; cursor: pointer; }
-    .upload-box { background: #1c1c28; border: 1px dashed #eab308; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .progress-bar { height: 6px; background: #240f47; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #9333ea, #facc15); width: 14%; transition: width 0.25s; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #f3e8ff; margin-bottom: 5px; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%; background: #240f47; border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fff; padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 0.88rem; margin-bottom: 10px;
+    }
+    textarea { resize: vertical; min-height: 62px; }
+    .swot-inputs, .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.upload-box { background: #240f47; border: 1px dashed #facc15; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
     .thumb-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .thumb-strip img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid #eab308; }
+    .thumb-strip img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid #facc15; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .tab-btn { background: #1c1c28; border: 1px solid rgba(139, 92, 246, 0.3); color: #94a3b8; font-size: 0.74rem; font-weight: 700; padding: 7px 9px; border-radius: 8px; cursor: pointer; }
-    .tab-btn.active { background: #eab308; color: #0b0b10; border-color: #eab308; }
-    .swot-cards { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .tab-btn {
+      background: #240f47; border: 1px solid rgba(250, 204, 21, 0.3); color: #e9d5ff;
+      font-size: 0.72rem; font-weight: 700; padding: 7px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .tab-btn.active { background: #facc15; color: #140726; border-color: #facc15; }
+    .sub-panel { display: none; background: #240f47; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
+    .sub-panel.visible { display: block; }
+    .swot-cards { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .swot-cards.visible { display: grid; }
     @media (max-width: 560px) { .swot-cards.visible { grid-template-columns: 1fr; } }
-    .swot-box { background: #1c1c28; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 12px; padding: 12px; }
+    .swot-box { background: #240f47; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px; padding: 12px; }
     .swot-box h4 { font-size: 0.78rem; text-transform: uppercase; color: #fde047; margin-bottom: 4px; }
-    .swot-box p { font-size: 0.83rem; color: #e2e8f0; }
-    .commercial-stage { display: none; background: radial-gradient(circle at center, #2d1b54 0%, #09090d 100%); background-size: cover; background-position: center; border: 1px solid #eab308; border-radius: 14px; padding: 20px 16px; margin-bottom: 14px; text-align: center; position: relative; overflow: hidden; min-height: 210px; }
+    .swot-box p { font-size: 0.83rem; color: #f3e8ff; }
+    .commercial-stage {
+      display: none; background: radial-gradient(circle at center, #4c1d95 0%, #140726 100%);
+      background-size: cover; background-position: center; border: 1px solid #facc15;
+      border-radius: 14px; padding: 20px 16px; margin-bottom: 12px; text-align: center;
+      position: relative; overflow: hidden; min-height: 215px;
+    }
     .commercial-stage.visible { display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .stage-overlay { position: absolute; inset: 0; background: rgba(11, 11, 16, 0.74); z-index: 1; }
+    .stage-overlay { position: absolute; inset: 0; background: rgba(20, 7, 38, 0.74); z-index: 1; }
     .stage-content { position: relative; z-index: 2; width: 100%; }
-    .stage-logo { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; border: 2px solid #eab308; margin: 0 auto 8px; display: none; }
-    .stage-scene-tag { display: inline-block; font-size: 0.72rem; font-weight: 800; color: #fde047; background: rgba(11, 11, 16, 0.8); border: 1px solid #eab308; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .stage-logo { width: 52px; height: 52px; object-fit: cover; border-radius: 10px; border: 2px solid #facc15; margin: 0 auto 8px; display: none; }
+    .stage-scene-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 800; color: #fde047;
+      background: rgba(20, 7, 38, 0.85); border: 1px solid #facc15; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
     .stage-headline { font-size: 1.22rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .stage-caption { font-size: 0.87rem; color: #f1f5f9; max-width: 500px; margin: 0 auto 12px; }
-    .stage-controls { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
-    .stage-btn { background: #6d28d9; color: #fff; border: 1px solid #eab308; font-size: 0.75rem; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
-    .stage-btn.gold { background: #eab308; color: #0b0b10; }
-    .kpi-panel { display: none; background: #1c1c28; border: 1px solid #eab308; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .kpi-panel.visible { display: block; }
+    .stage-caption { font-size: 0.87rem; color: #f3e8ff; max-width: 500px; margin: 0 auto 12px; }
+    .stage-controls, .inline-btns { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+    .stage-btn {
+      background: #7e22ce; color: #fff; border: 1px solid #facc15; font-size: 0.74rem;
+      font-weight: 700; padding: 6px 10px; border-radius: 8px; cursor: pointer; text-decoration: none;
+    }
+    .stage-btn.gold { background: #facc15; color: #140726; }
     .kpi-inputs, .kpi-results { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     @media (max-width: 540px) { .kpi-inputs, .kpi-results { grid-template-columns: 1fr; } }
-
- .kpi-stat { background: #14141d; border: 1px solid rgba(139, 92, 246, 0.35); border-radius: 10px; padding: 10px; text-align: center; }
+    .kpi-stat { background: #18092e; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 10px; padding: 10px; text-align: center; }
     .kpi-stat strong { display: block; font-size: 1.15rem; color: #fde047; }
-    .kpi-stat span { font-size: 0.74rem; color: #94a3b8; }
+    .kpi-stat span { font-size: 0.74rem; color: #e9d5ff; }
+    .crm-row, .inv-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      background: #18092e; border: 1px solid rgba(250, 204, 21, 0.3); border-radius: 10px;
+      padding: 9px 11px; margin-top: 8px; font-size: 0.82rem;
+    }
+    .inv-row.low { border-color: #f87171; background: rgba(127, 29, 29, 0.45); }
+    .badge-low { background: #dc2626; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .badge-ok { background: #15803d; color: #fff; font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
     .output-box {
-      background: #1c1c28; border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px;
-      padding: 15px; min-height: 255px; white-space: pre-wrap; font-size: 0.86rem; color: #e2e8f0;
+      background: #240f47; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px;
+      padding: 15px; min-height: 245px; white-space: pre-wrap; font-size: 0.85rem; color: #f3e8ff;
     }
-    .output-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .output-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .btn-copy {
-      background: #1c1c28; border: 1px solid #eab308; color: #fde047;
-      font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      background: #240f47; border: 1px solid #facc15; color: #fde047;
+      font-size: 0.78rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; cursor: pointer; text-decoration: none;
     }
-    .footer { text-align: center; color: #94a3b8; font-size: 0.8rem; margin-top: 26px; }
+    .btn-copy.primary { background: #facc15; color: #140726; }
+    .faq-item h4 { color: #fde047; font-size: 0.92rem; margin-bottom: 6px; }
+    .footer { text-align: center; color: #d8b4fe; font-size: 0.8rem; margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(250, 204, 21, 0.2); }
   </style>
 </head>
 <body>
   <div class="container">
     <nav class="navbar">
-      <div class="brand">
+      <div class="brand" ondblclick="toggleStripeDrawer()" title="Kingdom Marketers LLC">
         <div class="brand-icon">
           <svg width="24" height="24" viewBox="0 0 64 40" fill="none">
-            <path d="M6 32L12 12L24 22L32 8L40 22L52 12L58 32H6Z" fill="#EAB308" stroke="#FDE047" stroke-width="2"/>
-            <rect x="6" y="34" width="52" height="4" rx="2" fill="#FDE047"/>
+            <path d="M6 32L12 12L24 22L32 8L40 22L52 12L58 32H6Z" fill="#FACC15" stroke="#FEF08A" stroke-width="2"/>
+            <rect x="6" y="34" width="52" height="4" rx="2" fill="#FEF08A"/>
           </svg>
         </div>
         <div>
           <div class="brand-name">Kingdom Marketers LLC</div>
-          <div class="brand-tag">Master Marketer Agency, SWOT Studio &amp; Commercial Maker</div>
+          <div class="brand-tag">Fractional Marketing Executive &amp; Growth Studio</div>
         </div>
       </div>
-      <button class="btn-stripe-setup" onclick="toggleStripeDrawer()">Set Stripe Links</button>
+      <div class="nav-links">
+        <a href="#how-it-works">Methodology</a>
+        <a href="#pricing">Packages</a>
+        <a href="#executive-desk">Executive Desk</a>
+        <a href="#member-gate">Member Login</a>
+      </div>
     </nav>
 
     <section class="stripe-drawer" id="stripe-drawer">
-      <h3 style="margin-bottom:4px;">Connect Your Live Stripe Payment Links</h3>
-      <p style="font-size:0.82rem; color:#94a3b8;">Paste your Stripe Payment Links below. On your $29/mo Stripe thank-you message, include Member Access Code: <strong style="color:#fde047;">KINGDOM2026</strong></p>
+      <h3 style="margin-bottom:4px;">Admin: Connect Live Stripe, Domain, POS &amp; Contact Settings</h3>
+      <p style="font-size:0.82rem; color:#e9d5ff;">Double-click the crown logo anytime to open/close this drawer. Studio Code: <strong style="color:#fde047;">KINGDOM2026</strong> • Tier 4 VIP Executive Code: <strong style="color:#fde047;">KINGDOMVIP3K</strong></p>
       <div class="stripe-grid">
         <div>
           <label for="stripe-monthly-url">Monthly Studio ($29/mo)</label>
@@ -128,180 +250,420 @@
           <input type="url" id="stripe-dfy-url" placeholder="https://stripe.com..." />
         </div>
         <div>
-          <label for="stripe-vip1k-url">VIP Growth Accelerator ($1,000)</label>
+          <label for="stripe-vip1k-url">VIP Funnel Build ($1,000)</label>
           <input type="url" id="stripe-vip1k-url" placeholder="https://stripe.com..." />
         </div>
         <div>
-          <label for="stripe-vip3k-url">VIP Growth Partner ($3,000)</label>
+          <label for="stripe-vip3k-url">Fractional Executive ($3,000)</label>
           <input type="url" id="stripe-vip3k-url" placeholder="https://stripe.com..." />
         </div>
-        <button class="btn-gold" onclick="saveStripeLinks()">Save All Links</button>
+        <div>
+          <label for="stripe-care-url">VIP Hosting &amp; Promo Care ($49/mo)</label>
+          <input type="url" id="stripe-care-url" placeholder="https://stripe.com..." />
+        </div>
+        <div>
+          <label for="domain-aff-url">Domain Registrar URL (Namecheap/GoDaddy)</label>
+          <input type="url" id="domain-aff-url" placeholder="https://namecheap.com" />
+        </div>
+        <div>
+          <label for="pos-aff-url">Public POS Partner Link (Optional — After HR Approval)</label>
+          <input type="url" id="pos-aff-url" placeholder="Leave blank until approved" />
+        </div>
+        <div>
+          <label for="exec-email-url">Executive Contact Email</label>
+          <input type="email" id="exec-email-url" placeholder="you@kingdommarketers.com" />
+        </div>
+        <button class="btn-gold" onclick="saveStripeLinks()">Save All Settings</button>
       </div>
     </section>
-
-    <header class="hero">
-      <h1>Master Marketer Growth Systems—From DIY Studio to Full VIP Buildout</h1>
-      <p>Complete a guided SWOT Analysis, engineer your Grand Slam Offer, build your Lead Funnel &amp; Speed-to-Lead scripts, produce a 45-second visual commercial, and track weekly KPIs.</p>
-      <a href="#pricing" class="btn-gold">Choose Your Growth Tier</a>
-    </header>
 
     <div class="toast" id="toast"></div>
 
-    <section id="pricing">
-      <div class="pricing-grid">
-        <div class="price-card">
-          <div>
-            <span class="plan-badge">Tier 1 · Self-Serve</span>
-            <h3>Master Marketer Studio</h3>
-            <div class="plan-price">$29 <span>/ month</span></div>
-            <ul class="plan-list">
-              <li>7-step Master Marketer consultation &amp; SWOT builder</li>
-              <li>45-Second Visual Commercial Maker + Promo Graphic</li>
-              <li>Offer builder, funnel, ads, objection scripts &amp; KPIs</li>
-              <li>Instant member unlock right after Stripe checkout</li>
-            </ul>
+    <header class="hero">
+      <div class="eyebrow">Fractional Marketing Executive &amp; AI Analytics Studio</div>
+      <h1>Turn Consumer Data Into a <span>Predictable Client Engine</span></h1>
+      <p>Built on graduate-level consumer segmentation, live local competitor pricing checks, 7-day &amp; 14-day promotion profit forecasting, 24/7 visual commercials, and ready-to-launch websites.</p>
+      <div class="hero-actions">
+        <a href="#pricing" class="btn-gold">Explore Growth Packages</a>
+        <a href="#executive-desk" class="btn-outline">Request Free SWOT Audit</a>
+        <a href="#member-gate" class="btn-outline">Member Studio Login</a>
+      </div>
+      <div class="trust-strip">
+        <span>✓ Live Competitor &amp; SWOT Audits</span>
+        <span>✓ 7-Day &amp; 14-Day Promo Profit Models</span>
+        <span>✓ 1-Click Website Export &amp; 24/7 Commercial</span>
+        <span>✓ Houston, TX • Powered by Stripe</span>
+      </div>
+    </header>
+
+    <section id="how-it-works">
+      <div class="section-title">
+        <h2>Our 3-Pillar Executive Growth Architecture</h2>
+        <p>Combining graduate-level marketing science with fast, done-for-you execution</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">Pillar 01 · Consumer Psychology &amp; Segmentation</div>
+          <h3>Isolate High-Intent Buyer Cells</h3>
+          <p>We segment your local market by geography, pain points, and buying triggers so your message speaks directly to customers ready to buy now.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">Pillar 02 · Dynamic Pricing &amp; Competitor Audits</div>
+          <h3>Benchmark Competitors &amp; Forecast Profit</h3>
+
+ <section id="executive-desk">
+      <div class="section-title">
+        <h2>Executive Growth Desk</h2>
+        <p>Connect directly with Kingdom Marketers LLC for a custom SWOT &amp; Revenue Audit or VIP buildout</p>
+      </div>
+      <div class="desk-grid">
+        <div class="desk-box">
+          <h3 style="color:#fde047; margin-bottom:6px;">Request a Free SWOT &amp; Revenue Audit</h3>
+          <p style="font-size:0.84rem; color:#e9d5ff; margin-bottom:12px;">Tell us about your business and we will follow up within 1 business day with a custom growth roadmap.</p>
+          <div class="desk-form-row">
+            <div>
+              <label for="lead-name">Your Full Name</label>
+              <input type="text" id="lead-name" placeholder="e.g., Marcus Johnson" />
+            </div>
+            <div>
+              <label for="lead-biz">Business Name &amp; City</label>
+              <input type="text" id="lead-biz" placeholder="e.g., Bayou Grill, Houston TX" />
+            </div>
           </div>
-          <button class="btn-stripe" onclick="openStripeCheckout('monthly')">Subscribe ($29/mo)</button>
+          <div class="desk-form-row">
+            <div>
+              <label for="lead-phone">Best Phone / Text Number</label>
+              <input type="tel" id="lead-phone" placeholder="(713) 555-0199" />
+            </div>
+            <div>
+              <label for="lead-tier">Package Interest</label>
+              <select id="lead-tier">
+                <option value="Fractional Marketing Executive ($3,000)">Fractional Marketing Executive ($3,000)</option>
+                <option value="VIP Pricing & Funnel Build ($1,000)">VIP Pricing &amp; Funnel Build ($1,000)</option>
+                <option value="Done-For-You 30-Day Kit ($97)">Done-For-You 30-Day Kit ($97)</option>
+                <option value="Master Marketer Studio ($29/mo)">Master Marketer Studio ($29/mo)</option>
+              </select>
+            </div>
+          </div>
+          <label for="lead-goal">What is your #1 revenue or customer goal over the next 30 days?</label>
+          <textarea id="lead-goal" placeholder="e.g., Fill slow Tuesday–Thursday dinner hours and launch catering promotions..."></textarea>
+          <button class="btn-gold" style="width:100%;" onclick="submitExecutiveLead()">Send Inquiry to Executive Growth Desk</button>
         </div>
 
-        <div class="price-card">
-          <div>
-            <span class="plan-badge">Tier 2 · 24-Hr Delivery</span>
-            <h3>Done-For-You 30-Day Kit</h3>
-            <div class="plan-price">$97 <span>one-time</span></div>
-            <ul class="plan-list">
-              <li>We build your SWOT, offer hook, ads &amp; 30-day plan</li>
-              <li>Custom 45-second commercial script &amp; promo graphic</li>
-              <li>Speed-to-lead email &amp; SMS follow-up scripts</li>
-              <li>Delivered ready-to-launch within 24 hours</li>
-            </ul>
+        <div class="desk-box">
+          <h3 style="color:#fde047; margin-bottom:10px;">Direct Executive Access</h3>
+          <div class="direct-card">
+            <h4>1. Instant Executive Email Dispatch</h4>
+            <p>Send your business details straight to our Executive Growth Desk for a custom local market audit.</p>
+            <button class="btn-copy" onclick="openDirectEmail()">✉ Email Your Marketing Executive</button>
           </div>
-          <button class="btn-stripe" onclick="openStripeCheckout('dfy')">Order Kit ($97)</button>
-        </div>
-
-        <div class="price-card featured">
-          <div>
-            <span class="plan-badge">Tier 3 · VIP Accelerator</span>
-            <h3>VIP Growth Accelerator</h3>
-            <div class="plan-price">$1,000 <span>one-time</span></div>
-            <ul class="plan-list">
-              <li>Custom Grand Slam Offer &amp; pricing restructure</li>
-              <li>Done-for-you lead capture &amp; Stripe checkout setup</li>
-              <li>Custom 45-second commercial + promo visuals</li>
-              <li>Complete Speed-to-Lead email &amp; SMS automation copy</li>
-            </ul>
+          <div class="direct-card">
+            <h4>2. Local Houston &amp; Virtual Strategy Audits</h4>
+            <p>Serving restaurants, food trucks, service firms, salons, coaches, and storefronts in Houston, TX and nationwide.</p>
+            <a href="#pricing" class="btn-copy" style="display:inline-block;">View All Service Tiers</a>
           </div>
-          <button class="btn-stripe vip" onclick="openStripeCheckout('vip1k')">Book Accelerator ($1,000)</button>
-        </div>
-
-        <div class="price-card featured">
-          <div>
-            <span class="plan-badge">Tier 4 · Flagship Agency</span>
-            <h3>VIP Full-Funnel Partner</h3>
-            <div class="plan-price">$3,000 <span>full buildout</span></div>
-            <ul class="plan-list">
-              <li>Everything in VIP Accelerator + full landing page build</li>
-              <li>Targeted Meta/Google local ad campaign launch</li>
-              <li>Custom commercial production + 30-day content pack</li>
-              <li>30 days of 1-on-1 weekly KPI &amp; ROAS coaching</li>
-            </ul>
+          <div class="direct-card">
+            <h4>3. Already a Member or VIP Client?</h4>
+            <p>Enter your Studio Code (<strong style="color:#fde047;">KINGDOM2026</strong>) or Tier 4 VIP Code (<strong style="color:#fde047;">KINGDOMVIP3K</strong>) below.</p>
+            <a href="#member-gate" class="btn-copy primary" style="display:inline-block;">Launch Member Studio</a>
           </div>
-          <button class="btn-stripe vip" onclick="openStripeCheckout('vip3k')">Book VIP Partner ($3,000)</button>
         </div>
       </div>
     </section>
-<section class="panel">
-        <h2 style="font-size:1.08rem; font-weight:700; margin-bottom:12px;">2. Complete SWOT &amp; Master Marketer Deliverables</h2>
-        <div class="tabs">
-          <button class="tab-btn active" onclick="switchTab('swot', this)">1. SWOT Analysis</button>
-          <button class="tab-btn" onclick="switchTab('offer', this)">2. Grand Slam Offer</button>
-          <button class="tab-btn" onclick="switchTab('commercial', this)">3. Commercial Maker</button>
-          <button class="tab-btn" onclick="switchTab('funnel', this)">4. Funnel &amp; Ads</button>
-          <button class="tab-btn" onclick="switchTab('followup', this)">5. Follow-Up &amp; Objections</button>
-          <button class="tab-btn" onclick="switchTab('kpi', this)">6. 30-Day &amp; KPIs</button>
-        </div>
 
-        <div class="swot-cards visible" id="swot-cards">
-          <div class="swot-box"><h4>Strengths (Leverage)</h4><p id="card-s">Complete Step 4 in your session to map your core advantage.</p></div>
-          <div class="swot-box"><h4>Weaknesses (Fix Fast)</h4><p id="card-w">Identify internal bottlenecks and how we automate them.</p></div>
-          <div class="swot-box"><h4>Opportunities (Capture)</h4><p id="card-o">Pinpoint untapped local demand and fast-win channels.</p></div>
-          <div class="swot-box"><h4>Threats (Defend)</h4><p id="card-t">Differentiate from competitors so you don't compete on price.</p></div>
-        </div>
+    <section class="gate-box" id="member-gate">
+      <span class="plan-badge">Members-Only Strategy Room</span>
+      <h2 style="margin-bottom:6px;">Enter Your Access Code to Launch Your Master Marketer</h2>
+      <p style="font-size:0.88rem; color:#e9d5ff; max-width:580px; margin:0 auto;">Enter your Studio Access Code or Tier 4 Executive VIP Code from your Stripe confirmation screen to unlock your workspace.</p>
+      <div class="gate-row">
+        <input type="text" id="access-code-input" placeholder="Enter Access Code" />
+        <button class="btn-gold" onclick="unlockStudio()">Launch Session</button>
+      </div>
+    </section>
 
-        <div class="commercial-stage" id="commercial-stage">
-          <div class="stage-overlay"></div>
-          <div class="stage-content">
-            <img id="stage-logo" class="stage-logo" alt="Business Logo" />
-            <div class="stage-scene-tag" id="stage-tag">SCENE 1 OF 4 · HOOK (0:00 - 0:10)</div>
-            <div class="stage-headline" id="stage-headline">Your Visual Commercial Preview</div>
-            <div class="stage-caption" id="stage-caption">Complete your 7-step Master Marketer session on the left to preview your 4-scene commercial.</div>
-            <div class="stage-controls">
-              <button class="stage-btn" onclick="prevScene()">◀ Prev</button>
-              <button class="stage-btn" id="play-btn" onclick="togglePlayCommercial()">▶ Play</button>
-              <button class="stage-btn" onclick="nextScene()">Next ▶</button>
-              <button class="stage-btn gold" onclick="downloadEndCard()">⬇ Download Promo Graphic</button>
+    <div class="studio-shell" id="studio-shell">
+      <section class="ai-assistant" id="ai-assistant-box">
+        <div class="ai-top">
+          <div class="ai-orb-wrap">
+            <div class="ai-orb"></div>
+            <div>
+              <div style="font-size:0.74rem; font-weight:800; color:#fde047; letter-spacing:0.06em;" id="ai-tier-badge">HIGH-TECH VOICE AI EXECUTIVE ASSISTANT · TIER 4 VIP SUITE</div>
+              <strong style="font-size:1rem; color:#fff;">Executive Revenue &amp; Inventory Strategist</strong>
             </div>
           </div>
-        </div>
-
-        <div class="kpi-panel" id="kpi-panel">
-          <div class="kpi-inputs">
-            <div>
-              <label for="kpi-spend">Weekly Ad Spend ($)</label>
-              <input type="number" id="kpi-spend" value="100" min="0" oninput="calcKPI()" />
-            </div>
-            <div>
-              <label for="kpi-leads">Weekly Leads</label>
-              <input type="number" id="kpi-leads" value="10" min="0" oninput="calcKPI()" />
-            </div>
-            <div>
-              <label for="kpi-sales">Weekly New Clients</label>
-              <input type="number" id="kpi-sales" value="3" min="0" oninput="calcKPI()" />
-            </div>
-          </div>
-          <div class="kpi-results">
-            <div class="kpi-stat"><strong id="res-cpl">$10.00</strong><span>Cost Per Lead</span></div>
-            <div class="kpi-stat"><strong id="res-close">30%</strong><span>Lead Close Rate</span></div>
-            <div class="kpi-stat"><strong id="res-roas">7.5x</strong><span>Return on Ad Spend</span></div>
+          <div class="inline-btns">
+            <button class="stage-btn" onclick="speakAiReply()">🔊 Speak Advice</button>
+            <button class="stage-btn" onclick="startVoiceMic()">🎙️ Voice Mic</button>
+            <button class="stage-btn gold" onclick="runDailyBriefing()">⚡ Daily Briefing</button>
           </div>
         </div>
-
-        <div class="output-box" id="output-box">Walk through Steps 1 to 7 on the left with your Master Marketer to generate your Executive SWOT Analysis, Grand Slam Offer, 45-Second Visual Commercial, Lead Funnel &amp; Paid Ads, Speed-to-Lead &amp; Objection scripts, and Weekly KPI Scoreboard.</div>
-        <div class="output-actions">
-          <button class="btn-copy" id="copy-btn" onclick="copyOutput()">Copy Deliverable Text</button>
+        <div class="ai-reply" id="ai-reply">Welcome! Complete your 7-step consultation below or ask me how to fill slow weekdays, check inventory prep before a promotion, or send out your promo text blast.</div>
+        <div class="ai-bar" id="ai-input-row">
+          <input type="text" id="ai-question" placeholder="Ask your AI Executive Assistant (e.g., How do I fill slow Tuesdays?)" onkeydown="if(event.key==='Enter') askExecutiveAI()" />
+          <button class="btn-gold" onclick="askExecutiveAI()">Ask Assistant</button>
         </div>
       </section>
-    </main>
 
-    <canvas id="promo-canvas" width="1080" height="1080" style="display:none;"></canvas>
-    <footer class="footer">Kingdom Marketers LLC • Full-Funnel Master Marketer Studio • Powered by Stripe</footer>
-  </div>
+      <main class="workspace">
+        <section class="panel">
+          <h2 style="font-size:1.08rem; font-weight:700; margin-bottom:10px;">1. Executive Strategy Session</h2>
+          <div class="progress-bar"><div class="progress-fill" id="coach-progress"></div></div>
 
-  <script>
-    const MASTER_CODE = 'KINGDOM2026';
+          <div class="coach-bubble">
+            <div class="coach-step-label" id="coach-step-label">STEP 1 OF 7 · TARGET BUYER CELLS &amp; IDENTITY</div>
+            <div id="coach-question">Welcome! Let's map your target buyer segment and build your revenue engine. Tell me your business name, industry, and city.</div>
+          </div>
+
+          <div id="step-1" class="coach-step">
+            <label for="biz-name">Business Name</label>
+            <input type="text" id="biz-name" placeholder="e.g., Bayou Flavor Kitchen" />
+            <label for="biz-industry">Industry</label>
+            <select id="biz-industry">
+              <option value="Restaurants, Food Trucks & Bakeries">Restaurants, Food Trucks &amp; Bakeries</option>
+              <option value="Service & Consulting">Service &amp; Consulting</option>
+              <option value="Health, Wellness & Coaching">Health, Wellness &amp; Coaching</option>
+              <option value="Salons, Barbershops & Beauty Studios">Salons, Barbershops &amp; Beauty Studios</option>
+              <option value="Home Services & Contracting">Home Services &amp; Contracting</option>
+              <option value="Local Retail & E-Commerce">Local Retail &amp; E-Commerce</option>
+            </select>
+            <label for="biz-audience">Target Buyer Segment &amp; City / Neighborhood</label>
+            <input type="text" id="biz-audience" placeholder="e.g., Houston TX families & lunch crowds" />
+          </div>
+
+          <div id="step-2" class="coach-step" style="display:none;">
+            <label for="biz-offer">Signature Menu Item / Core Offer</label>
+            <input type="text" id="biz-offer" placeholder="e.g., Signature Smoked Brisket & Loaded Mac Plate" />
+            <label for="biz-guarantee">High-Margin Bonus Add-On or Guarantee</label>
+            <input type="text" id="biz-guarantee" placeholder="e.g., Free Homemade Peach Cobbler & Drink With Any Entree" />
+            <div class="chip-row">
+              <span class="chip" onclick="document.getElementById('biz-guarantee').value='Free Signature Drink & Dessert With Any Entree'">+ Restaurant Add-On Bonus</span>
+              <span class="chip" onclick="document.getElementById('biz-guarantee').value='100% Satisfaction Guarantee + Free VIP Upgrade'">+ Service Guarantee</span>
+            </div>
+          </div>
+
+          <div id="step-3" class="coach-step" style="display:none;">
+            <label for="biz-pain">#1 Frustration or Pain Point You Solve</label>
+            <input type="text" id="biz-pain" placeholder="e.g., Bland overpriced takeout or slow lunch service" />
+            <label for="biz-objection">#1 Objection Buyers Have Before Paying</label>
+            <input type="text" id="biz-objection" placeholder="e.g., Is it worth the price? Will portions be big enough?" />
+          </div>
+
+          <div id="step-4" class="coach-step" style="display:none;">
+            <div class="swot-inputs">
+              <div>
+                <label for="swot-s">S — Top Strength</label>
+                <input type="text" id="swot-s" placeholder="e.g., Fresh daily recipes, fast service" />
+              </div>
+              <div>
+                <label for="swot-w">W — Biggest Weakness</label>
+                <input type="text" id="swot-w" placeholder="e.g., Slow Tuesday–Wednesday traffic" />
+              </div>
+              <div>
+                <label for="swot-o">O — Best Opportunity</label>
+                <input type="text" id="swot-o" placeholder="e.g., Local office catering & reels" />
+              </div>
+              <div>
+                <label for="swot-t">T — Main Threat</label>
+                <input type="text" id="swot-t" placeholder="e.g., Chain restaurants & discount apps" />
+              </div>
+            </div>
+          </div>
+
+          <div id="step-5" class="coach-step" style="display:none;">
+            <label for="biz-channel">Primary Traffic &amp; Funnel Channel</label>
+            <select id="biz-channel">
+<select id="biz-channel">
+              <option value="Instagram Reels, TikTok & Local Facebook Ads">Instagram Reels, TikTok &amp; Local Facebook Ads</option>
+              <option value="Google Business Profile & Local Search">Google Business Profile &amp; Local Search</option>
+              <option value="VIP Text-Club & Email Reactivation">VIP Text-Club &amp; Email Reactivation</option>
+            </select>
+            <label for="biz-cta">Call to Action (Phone, Order Link, or Booking URL)</label>
+            <input type="text" id="biz-cta" placeholder="e.g., Order online or text VIP to (713) 555-0199" />
+          </div>
+
+          <div id="step-6" class="coach-step" style="display:none;">
+            <div class="two-col">
+              <div>
+                <label for="biz-price">Menu / Average Sale Price ($)</label>
+                <input type="number" id="biz-price" value="25" min="1" />
+              </div>
+              <div>
+                <label for="biz-cost">Food / Supply Cost Per Sale ($)</label>
+                <input type="number" id="biz-cost" value="7" min="0" />
+              </div>
+            </div>
+            <label for="biz-goal">30-Day New Orders / Client Goal</label>
+            <input type="number" id="biz-goal" value="60" min="1" />
+          </div>
+
+          <div id="step-7" class="coach-step" style="display:none;">
+            <div class="upload-box">
+              <label for="biz-logo">Upload Business Logo (Optional)</label>
+              <input type="file" id="biz-logo" accept="image/*" onchange="handleLogoUpload(event)" />
+              <div class="thumb-strip" id="logo-preview"></div>
+            </div>
+            <div class="upload-box">
+              <label for="biz-photos">Upload Up to 4 Food / Business Photos for Commercial</label>
+              <input type="file" id="biz-photos" accept="image/*" multiple onchange="handlePhotosUpload(event)" />
+              <div class="thumb-strip" id="photos-preview"></div>
+            </div>
+          </div>
+
+          <div class="coach-nav">
+            <button type="button" class="btn-secondary" id="prev-step-btn" onclick="changeStep(-1)" style="display:none;">◀ Back</button>
+            <button type="button" class="btn-generate" id="next-step-btn" onclick="changeStep(1)">Next Step ▶</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 style="font-size:1.08rem; font-weight:700; margin-bottom:12px;">2. Live Competitor, Promo, Website, CRM &amp; Inventory Suite</h2>
+          <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('swot', this)">1. SWOT &amp; Competitors</button>
+            <button class="tab-btn" onclick="switchTab('offer', this)">2. 7/14-Day Promo</button>
+            <button class="tab-btn" onclick="switchTab('commercial', this)">3. 24/7 Commercial</button>
+            <button class="tab-btn" onclick="switchTab('funnel', this)">4. Client Website</button>
+            <button class="tab-btn" onclick="switchTab('followup', this)">5. CRM &amp; Texts</button>
+            <button class="tab-btn" onclick="switchTab('inventory', this)">6. Inventory (VIP)</button>
+            <button class="tab-btn" onclick="switchTab('kpi', this)">7. Weekly KPIs</button>
+          </div>
+
+          <div class="sub-panel visible" id="panel-swot">
+            <div class="inline-btns" style="margin-bottom:10px;">
+              <button class="stage-btn" onclick="scanCompetitors('maps')">🔍 Scan Local Competitors (Google)</button>
+              <button class="stage-btn" onclick="scanCompetitors('prices')">💲 Check Local Prices &amp; Menus</button>
+              <button class="stage-btn gold" onclick="scanCompetitors('ads')">📢 Spy Active Competitor Ads</button>
+            </div>
+            <input type="text" id="comp-notes" placeholder="Optional: Note top local competitor & their price (e.g., Joe's Grill charges $22)" oninput="buildMasterSystem()" />
+            <div class="swot-cards visible" id="swot-cards" style="margin-bottom:0;">
+              <div class="swot-box"><h4>Strengths (Leverage)</h4><p id="card-s">Complete Step 4 to map your edge.</p></div>
+              <div class="swot-box"><h4>Weaknesses (Fix Fast)</h4><p id="card-w">Automate follow-up &amp; slow-day promos.</p></div>
+              <div class="swot-box"><h4>Opportunities (Capture)</h4><p id="card-o">Target high-intent local buyers.</p></div>
+              <div class="swot-box"><h4>Threats (Defend)</h4><p id="card-t">Add bonuses instead of price cuts.</p></div>
+            </div>
+          </div>
+
+          <div class="sub-panel" id="panel-offer">
+            <div class="inline-btns">
+              <button class="stage-btn" id="btn-7day" onclick="setPromoDays(7)">⚡ 7-Day Flash Promo</button>
+              <button class="stage-btn gold" id="btn-14day" onclick="setPromoDays(14)">📅 14-Day Bi-Weekly Promo</button>
+              <button class="stage-btn" onclick="spinNewPromo()">↻ Spin Fresh Promo Angle</button>
+            </div>
+          </div>
+
+          <div class="commercial-stage" id="commercial-stage">
+            <div class="stage-overlay"></div>
+            <div class="stage-content">
+              <img id="stage-logo" class="stage-logo" alt="Business Logo" />
+              <div class="stage-scene-tag" id="stage-tag">SCENE 1 OF 4 · 24/7 LOOP PREVIEW</div>
+              <div class="stage-headline" id="stage-headline">Your Visual Commercial Preview</div>
+              <div class="stage-caption" id="stage-caption">Complete Steps 1–7 on the left to preview and loop your 4-scene commercial.</div>
+              <div class="stage-controls">
+                <button class="stage-btn" onclick="prevScene()">◀ Prev</button>
+                <button class="stage-btn" id="play-btn" onclick="togglePlayCommercial()">▶ 24/7 Loop</button>
+                <button class="stage-btn" onclick="nextScene()">Next ▶</button>
+                <button class="stage-btn gold" onclick="downloadEndCard()">⬇ Promo Flyer PNG</button>
+                <button class="stage-btn" onclick="sharePromoNative()">🚀 Share Promo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel" id="panel-crm">
+            <div class="two-col">
+              <input type="text" id="crm-name" placeholder="Customer Name (e.g., Sarah Lee)" />
+              <input type="text" id="crm-phone" placeholder="Phone or Email" />
+            </div>
+            <div class="inline-btns" style="justify-content:flex-start;">
+              <button class="stage-btn gold" onclick="addCrmLead()">+ Add Lead to CRM</button>
+              <button class="stage-btn" onclick="sendPromoSms()">📱 Open Promo Text Blast</button>
+              <button class="stage-btn" onclick="exportCrmCsv()">⬇ Export Leads (.csv)</button>
+            </div>
+            <div id="crm-list"></div>
+          </div>
+
+          <div class="sub-panel" id="panel-inventory">
+            <div id="inv-locked-banner" style="text-align:center; padding:10px;">
+              <strong style="color:#fde047; display:block; margin-bottom:6px;">Tier 4 Fractional Marketing Executive Exclusive ($3,000 Suite)</strong>
+              <p style="font-size:0.83rem; color:#e9d5ff; margin-bottom:10px;">Upgrade to our flagship Fractional Marketing Executive package to unlock live Running Inventory Tracking, End-of-Day Batch Sales Deduction &amp; Automatic Promo Restock Alerts.</p>
+              <button class="btn-gold" onclick="openStripeCheckout('vip3k')">Upgrade to Fractional Executive ($3,000)</button>
+            </div>
+            <div id="inv-unlocked-area" style="display:none;">
+              <div class="two-col">
+                <input type="text" id="inv-item" placeholder="Item Name (e.g., Brisket Portions)" />
+                <input type="number" id="inv-qty" placeholder="Current Stock Qty (e.g., 45)" min="0" />
+              </div>
+              <div class="two-col">
+                <input type="number" id="inv-min" placeholder="Low-Stock Alert Level (e.g., 20)" min="1" />
+                <button class="stage-btn gold" onclick="addInvItem()" style="height:40px;">+ Add Inventory Item</button>
+              </div>
+              <div class="two-col" style="margin-top:4px;">
+                <input type="number" id="inv-sold-batch" placeholder="End-of-Day Units Sold (e.g., 15)" min="1" />
+                <button class="stage-btn" onclick="deductDailySales()" style="height:40px;">⚡ Deduct Daily Sales From Stock</button>
+              </div>
+              <div id="pos-partner-wrap" style="display:none; margin-top:8px; text-align:center;">
+                <button class="stage-btn" onclick="openPosPartner()">💳 Need a POS System to Track Counter Sales? View Partner Options</button>
+              </div>
+              <div id="inv-list"></div>
+            </div>
+          </div>
+
+          <div class="sub-panel" id="panel-kpi">
+            <div class="kpi-inputs">
+              <div>
+                <label for="kpi-spend">Weekly Ad Spend ($)</label>
+                <input type="number" id="kpi-spend" value="100" min="0" oninput="calcKPI()" />
+              </div>
+              <div>
+                <label for="kpi-leads">Weekly Leads / Orders</label>
+                <input type="number" id="kpi-leads" value="18" min="0" oninput="calcKPI()" />
+              </div>
+              <div>
+                <label for="kpi-sales">Weekly Closed Sales</label>
+                <input type="number" id="kpi-sales" value="10" min="0" oninput="calcKPI()" />
+              </div>
+            </div>
+            <div class="kpi-results">
+              <div class="kpi-stat"><strong id="res-cpl">$5.56</strong><span>Cost Per Lead</span></div>
+              <div class="kpi-stat"><strong id="res-close">56%</strong><span>Conversion Rate</span></div>
+              <div class="kpi-stat"><strong id="res-roas">2.5x</strong><span>Return on Ad Spend</span></div>
+            </div>
+          </div>
+
+<script>
+    const STUDIO_CODE = 'KINGDOM2026';
+    const VIP_EXEC_CODE = 'KINGDOMVIP3K';
     let currentStep = 1;
     let activeTab = 'swot';
-    let generatedAssets = { swot: '', offer: '', commercial: '', funnel: '', followup: '', kpi: '' };
+    let promoDays = 14;
+    let promoCycleIdx = 0;
+    let generatedAssets = { swot: '', offer: '', commercial: '', funnel: '', followup: '', inventory: '', kpi: '' };
     let commercialScenes = [];
     let currentSceneIdx = 0;
     let playTimer = null;
     let uploadedLogoUrl = '';
     let uploadedPhotoUrls = [];
+    let crmLeads = JSON.parse(localStorage.getItem('km_crm_leads') || '[]');
+    let invItems = JSON.parse(localStorage.getItem('km_inv_items') || '[]');
 
     const coachPrompts = [
-      { label: 'STEP 1 OF 7 · BUSINESS & TARGET BUYER', q: 'Welcome! Let\'s build your revenue engine. First, tell me your business name, industry, and ideal customer.' },
-      { label: 'STEP 2 OF 7 · GRAND SLAM OFFER & GUARANTEE', q: 'A Master Marketer never sells plain hours—we stack a clear outcome with a guarantee or fast-action bonus so buyers say yes fast.' },
-      { label: 'STEP 3 OF 7 · PAIN POINTS & BUYER OBJECTIONS', q: 'What is the #1 frustration your customer wants solved, and what objection usually holds them back from buying?' },
-      { label: 'STEP 4 OF 7 · EXECUTIVE SWOT INTERVIEW', q: 'Let\'s map your SWOT Analysis! Enter your top Strength, biggest Weakness, best Market Opportunity, and main Threat.' },
+      { label: 'STEP 1 OF 7 · TARGET BUYER CELLS & IDENTITY', q: 'Welcome! Let\'s map your target buyer segment and build your revenue engine. Tell me your business name, industry, and city.' },
+      { label: 'STEP 2 OF 7 · DYNAMIC OFFER & VALUE ADD-ON', q: 'Instead of cutting prices and losing margin, pair your signature item or service with a high-perceived-value bonus add-on.' },
+      { label: 'STEP 3 OF 7 · CONSUMER PAIN POINTS & OBJECTIONS', q: 'What is the #1 frustration your customer wants solved, and what objection usually holds them back from buying?' },
+      { label: 'STEP 4 OF 7 · EXECUTIVE SWOT & COMPETITOR AUDIT', q: 'Map your SWOT Analysis below! You can also scan real local competitors & prices in Tab 1.' },
       { label: 'STEP 5 OF 7 · LEAD FUNNEL & CALL TO ACTION', q: 'Where will we capture leads first, and what single action should they take right now?' },
-      { label: 'STEP 6 OF 7 · PRICING & 30-DAY REVENUE TARGET', q: 'What is your average client sale price and 30-day new client goal? I\'ll build your weekly KPI scoreboard from these numbers.' },
+      { label: 'STEP 6 OF 7 · MENU PRICE, FOOD/SUPPLY COST & GOAL', q: 'Enter your sale price, unit supply cost, and 30-day goal so we can calculate true net profit and inventory prep.' },
       { label: 'STEP 7 OF 7 · LOGO & COMMERCIAL PHOTOS', q: 'Final step! Upload your logo and up to 4 photos (or click Build Complete Master System now) to generate everything.' }
+    ];
+
+    const promoAngles = [
+      { title: 'PAYDAY VIP BUNDLE SPECIAL', hook: 'Buy 1 Signature Offer, Get Your VIP Bonus Add-On Free (Limited Window)' },
+      { title: 'SLOW-DAY RUSH / OFFICE & FAMILY PACK', hook: 'Priority Group Bundle + Instant VIP Gift When You Order or Book Today' },
+      { title: 'FIRST-VISIT NEIGHBOR WELCOME PASS', hook: 'First-Time Buyer Fast-Action Bonus + Bring-a-Friend Reward' }
     ];
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.innerText = msg; t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 4500);
+      setTimeout(() => { t.style.display = 'none'; }, 5000);
     }
 
     function toggleStripeDrawer() { document.getElementById('stripe-drawer').classList.toggle('open'); }
@@ -311,27 +673,69 @@
       localStorage.setItem('km_stripe_dfy', document.getElementById('stripe-dfy-url').value.trim());
       localStorage.setItem('km_stripe_vip1k', document.getElementById('stripe-vip1k-url').value.trim());
       localStorage.setItem('km_stripe_vip3k', document.getElementById('stripe-vip3k-url').value.trim());
+      localStorage.setItem('km_stripe_care', document.getElementById('stripe-care-url').value.trim());
+      localStorage.setItem('km_domain_aff', document.getElementById('domain-aff-url').value.trim());
+      localStorage.setItem('km_pos_aff', document.getElementById('pos-aff-url').value.trim());
+      localStorage.setItem('km_exec_email', document.getElementById('exec-email-url').value.trim());
       document.getElementById('stripe-drawer').classList.remove('open');
-      showToast('All 4 Stripe checkout links saved!');
+      updatePosVisibility();
+      showToast('All Stripe, domain, POS & contact settings saved!');
     }
 
     function openStripeCheckout(plan) {
-      const map = { monthly: 'km_stripe_monthly', dfy: 'km_stripe_dfy', vip1k: 'km_stripe_vip1k', vip3k: 'km_stripe_vip3k' };
+      const map = { monthly: 'km_stripe_monthly', dfy: 'km_stripe_dfy', vip1k: 'km_stripe_vip1k', vip3k: 'km_stripe_vip3k', care: 'km_stripe_care' };
       const url = localStorage.getItem(map[plan]) || '';
       if (url && url.startsWith('http')) { window.open(url, '_blank', 'noopener'); }
-      else { document.getElementById('stripe-drawer').classList.add('open'); showToast('Paste your Stripe Payment Link above and click Save All Links.'); }
+      else { document.getElementById('stripe-drawer').classList.add('open'); showToast('Admin: Double-click crown logo anytime to paste your Stripe Payment Links.'); }
+    }
+
+    function openDomainRegistrar() { window.open(localStorage.getItem('km_domain_aff') || 'https://namecheap.com', '_blank', 'noopener'); }
+    function openPosPartner() { const u = localStorage.getItem('km_pos_aff'); if (u) window.open(u, '_blank', 'noopener'); }
+    function updatePosVisibility() {
+      const u = localStorage.getItem('km_pos_aff') || '';
+      document.getElementById('pos-partner-wrap').style.display = u.startsWith('http') ? 'block' : 'none';
+    }
+
+    function submitExecutiveLead() {
+      const name = document.getElementById('lead-name').value.trim();
+      const biz = document.getElementById('lead-biz').value.trim();
+      const phone = document.getElementById('lead-phone').value.trim();
+      const tier = document.getElementById('lead-tier').value;
+      const goal = document.getElementById('lead-goal').value.trim();
+      if (!name || !phone) { showToast('Please enter your name and phone number so we can reach you.'); return; }
+      const execEmail = localStorage.getItem('km_exec_email') || 'kingdommarketers@gmail.com';
+      const subject = encodeURIComponent('Executive Growth Desk Audit Request: ' + (biz || name));
+      const body = encodeURIComponent('Name: ' + name + '\nBusiness: ' + biz + '\nPhone: ' + phone + '\nPackage Interest: ' + tier + '\n30-Day Goal: ' + goal);
+      window.location.href = 'mailto:' + execEmail + '?subject=' + subject + '&body=' + body;
+      showToast('Opening your email app to dispatch your Executive Audit request!');
+    }
+
+    function openDirectEmail() {
+      const execEmail = localStorage.getItem('km_exec_email') || 'kingdommarketers@gmail.com';
+      window.location.href = 'mailto:' + execEmail + '?subject=' + encodeURIComponent('Kingdom Marketers LLC — Executive Inquiry');
     }
 
     function unlockStudio() {
       const val = document.getElementById('access-code-input').value.trim().toUpperCase();
-      if (val === MASTER_CODE) {
-        localStorage.setItem('km_unlocked', '1');
-        document.getElementById('member-gate').style.display = 'none';
-        document.getElementById('studio-workspace').classList.add('unlocked');
-        showToast('Session unlocked! Your Master Marketer Studio is ready.');
+      if (val === STUDIO_CODE || val === VIP_EXEC_CODE) {
+        const isVip = (val === VIP_EXEC_CODE);
+        localStorage.setItem('km_unlocked', isVip ? 'vip' : 'std');
+        applyTierAccess(isVip);
+        showToast(isVip ? 'Tier 4 Fractional Marketing Executive VIP Suite unlocked!' : 'Master Marketer Studio unlocked!');
       } else {
-        showToast('Invalid access code. Subscribe via Stripe above to receive your Member Access Code.');
+        showToast('Invalid access code. Subscribe via Stripe above to receive your access code.');
       }
+    }
+
+    function applyTierAccess(isVip) {
+      document.getElementById('member-gate').style.display = 'none';
+      document.getElementById('studio-shell').classList.add('unlocked');
+      document.getElementById('inv-locked-banner').style.display = isVip ? 'none' : 'block';
+      document.getElementById('inv-unlocked-area').style.display = isVip ? 'block' : 'none';
+      document.getElementById('ai-tier-badge').innerText = isVip
+        ? 'HIGH-TECH VOICE AI EXECUTIVE ASSISTANT · TIER 4 VIP SUITE ACTIVE'
+        : 'AI EXECUTIVE STRATEGIST · UPGRADE TO TIER 4 ($3,000) FOR LIVE INVENTORY ALERTS';
+      renderCrm(); renderInv();
     }
 
     function changeStep(delta) {
@@ -345,6 +749,14 @@
       document.getElementById('coach-progress').style.width = ((currentStep / 7) * 100) + '%';
       document.getElementById('prev-step-btn').style.display = currentStep > 1 ? 'inline-block' : 'none';
       document.getElementById('next-step-btn').innerText = currentStep === 7 ? 'Build Complete Master System' : 'Next Step ▶';
+    }
+
+    function scanCompetitors(mode) {
+      const industry = document.getElementById('biz-industry').value;
+      const loc = document.getElementById('biz-audience').value.trim() || 'Houston TX';
+      if (mode === 'maps') window.open('https://google.com' + encodeURIComponent(industry + ' near ' + loc + ' reviews'), '_blank', 'noopener');
+      else if (mode === 'prices') window.open('https://google.com' + encodeURIComponent(industry + ' menu prices specials ' + loc), '_blank', 'noopener');
+      else window.open('https://facebook.com' + encodeURIComponent(industry.split('&')[0].trim()), '_blank', 'noopener');
     }
 
     function handleLogoUpload(e) {
@@ -373,7 +785,10 @@
 
     function renderScene() {
       const stage = document.getElementById('commercial-stage');
- stage.style.backgroundImage = uploadedPhotoUrls.length ? "url('" + uploadedPhotoUrls[currentSceneIdx % uploadedPhotoUrls.length] + "')" : 'none';
+
+function renderScene() {
+      const stage = document.getElementById('commercial-stage');
+      stage.style.backgroundImage = uploadedPhotoUrls.length ? "url('" + uploadedPhotoUrls[currentSceneIdx % uploadedPhotoUrls.length] + "')" : 'none';
       if (!commercialScenes.length) return;
       const s = commercialScenes[currentSceneIdx];
       document.getElementById('stage-tag').innerText = s.tag;
@@ -385,39 +800,237 @@
     function prevScene() { if (commercialScenes.length) { currentSceneIdx = (currentSceneIdx - 1 + commercialScenes.length) % commercialScenes.length; renderScene(); } }
     function togglePlayCommercial() {
       const btn = document.getElementById('play-btn');
-      if (playTimer) { clearInterval(playTimer); playTimer = null; btn.innerText = '▶ Play'; }
-      else if (commercialScenes.length) { btn.innerText = '⏸ Pause'; playTimer = setInterval(nextScene, 3200); }
+      if (playTimer) { clearInterval(playTimer); playTimer = null; btn.innerText = '▶ 24/7 Loop'; }
+      else if (commercialScenes.length) { btn.innerText = '⏸ Pause Loop'; playTimer = setInterval(nextScene, 3000); }
+    }
+
+    function sharePromoNative() {
+      const name = document.getElementById('biz-name').value.trim() || 'Kingdom Marketers LLC';
+      const offer = document.getElementById('biz-offer').value.trim() || 'Signature VIP Special';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Order or Book Today';
+      const text = name + ' VIP ' + promoDays + '-Day Special: ' + offer + ' — Use Code KINGDOMVIP! ' + cta;
+      if (navigator.share) navigator.share({ title: name, text: text }).catch(() => {});
+      else { navigator.clipboard.writeText(text); showToast('Promo share text copied! Ready to paste into Instagram, Facebook, or SMS.'); }
     }
 
     function downloadEndCard() {
       const name = document.getElementById('biz-name').value.trim() || 'Kingdom Marketers LLC';
-      const offer = document.getElementById('biz-offer').value.trim() || 'Trusted Quality & Personal Care';
-      const cta = document.getElementById('biz-cta').value.trim() || 'Contact Us Today';
+      const offer = document.getElementById('biz-offer').value.trim() || 'Signature VIP Special';
+      const bonus = document.getElementById('biz-guarantee').value.trim() || 'VIP Bonus Included';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Order or Book Today';
       const ctx = document.getElementById('promo-canvas').getContext('2d');
       const loadImg = src => new Promise(res => {
         if (!src) return res(null);
         const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src;
       });
       Promise.all([loadImg(uploadedPhotoUrls[0] || ''), loadImg(uploadedLogoUrl || '')]).then(([bg, logo]) => {
-        ctx.fillStyle = '#0b0b10'; ctx.fillRect(0, 0, 1080, 1080);
-        if (bg) { ctx.drawImage(bg, 0, 0, 1080, 1080); ctx.fillStyle = 'rgba(11,11,16,0.72)'; ctx.fillRect(0, 0, 1080, 1080); }
-        ctx.strokeStyle = '#eab308'; ctx.lineWidth = 14; ctx.strokeRect(36, 36, 1008, 1008);
-        let y = 380; if (logo) { ctx.drawImage(logo, 450, 140, 180, 180); y = 420; }
-        ctx.fillStyle = '#fde047'; ctx.font = 'bold 52px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(name.slice(0, 32), 540, y);
-        ctx.fillStyle = '#ffffff'; ctx.font = '600 34px sans-serif';
-        ctx.fillText(offer.length > 68 ? offer.slice(0, 65) + '...' : offer, 540, y + 105);
-        ctx.fillStyle = '#6d28d9'; ctx.fillRect(220, 760, 640, 96);
+        ctx.fillStyle = '#1b0a33'; ctx.fillRect(0, 0, 1080, 1080);
+        if (bg) { ctx.drawImage(bg, 0, 0, 1080, 1080); ctx.fillStyle = 'rgba(27,10,51,0.74)'; ctx.fillRect(0, 0, 1080, 1080); }
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 14; ctx.strokeRect(36, 36, 1008, 1008);
+        let y = 320; if (logo) { ctx.drawImage(logo, 450, 100, 180, 180); y = 365; }
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 50px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(name.slice(0, 30), 540, y);
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
-        ctx.fillText(cta.slice(0, 34), 540, 820);
-        const a = document.createElement('a'); a.download = name.replace(/[^a-zA-Z0-9]/g, '_') + '_Promo.png';
+        ctx.fillText(offer.length > 52 ? offer.slice(0, 49) + '...' : offer, 540, y + 90);
+        ctx.fillStyle = '#fde047'; ctx.font = '600 27px sans-serif';
+        ctx.fillText(promoDays + '-DAY SPECIAL • CODE: KINGDOMVIP', 540, y + 165);
+        ctx.fillText(bonus.slice(0, 42), 540, y + 215);
+        ctx.fillStyle = '#7e22ce'; ctx.fillRect(200, 745, 680, 96);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.strokeRect(200, 745, 680, 96);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(cta.slice(0, 34), 540, 805);
+        ctx.fillStyle = '#d8b4fe'; ctx.font = '22px sans-serif';
+        ctx.fillText('Powered by Kingdom Marketers LLC • Refer a Friend for $10 Credit', 540, 980);
+        const a = document.createElement('a'); a.download = name.replace(/[^a-zA-Z0-9]/g, '_') + '_Promo_Flyer.png';
         a.href = document.getElementById('promo-canvas').toDataURL('image/png'); a.click();
       });
     }
 
+    function buildClientWebsiteHtml() {
+      const name = document.getElementById('biz-name').value.trim() || 'Your Business';
+      const industry = document.getElementById('biz-industry').value;
+      const offer = document.getElementById('biz-offer').value.trim() || 'Our Signature Offer';
+      const bonus = document.getElementById('biz-guarantee').value.trim() || '100% Satisfaction Guarantee';
+      const audience = document.getElementById('biz-audience').value.trim() || 'Local Customers';
+      const pain = document.getElementById('biz-pain').value.trim() || 'getting fast, dependable results';
+      const sVal = document.getElementById('swot-s').value.trim() || 'Quality, care, and trusted service';
+      const price = parseFloat(document.getElementById('biz-price').value) || 25;
+      const cta = document.getElementById('biz-cta').value.trim() || 'Contact Us Today';
+      const aff = localStorage.getItem('km_domain_aff') || 'https://namecheap.com';
+      const logoTag = uploadedLogoUrl ? '<img src="' + uploadedLogoUrl + '" alt="Logo" style="width:76px;height:76px;object-fit:cover;border-radius:14px;border:2px solid #facc15;margin-bottom:12px;" />' : '';
+      const photoTag = uploadedPhotoUrls[0] ? '<img src="' + uploadedPhotoUrls[0] + '" alt="Featured" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid #facc15;margin:16px 0;" />' : '';
+
+      return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + '</title>' +
+        '<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(135deg,#1b0a33,#2e1065);color:#fff;padding:28px 16px;line-height:1.6}' +
+        '.wrap{max-width:760px;margin:0 auto;background:#240f47;border:2px solid #facc15;border-radius:20px;padding:32px 22px;text-align:center}' +
+        '.badge{display:inline-block;background:rgba(250,204,21,0.16);color:#fde047;border:1px solid #facc15;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px}' +
+        'h1{color:#fde047;font-size:2rem;margin-bottom:8px}h2{font-size:1.35rem;margin:14px 0 8px}.card{background:#1b0a33;border:1px solid rgba(250,204,21,0.35);border-radius:14px;padding:16px;margin:14px 0;text-align:left}' +
+        'input{width:100%;padding:10px;border-radius:8px;border:1px solid #facc15;background:#240f47;color:#fff;margin:6px 0 10px}' +
+        '.btn{display:inline-block;width:100%;margin-top:8px;background:linear-gradient(135deg,#facc15,#ca8a04);color:#140726;padding:14px 24px;border-radius:12px;font-weight:800;font-size:1rem;border:none;cursor:pointer}' +
+        '.foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);font-size:12px;color:#d8b4fe}</style></head><body><div class="wrap">' +
+        logoTag + '<div class="badge">' + industry + ' • Serving ' + audience + '</div><h1>' + name + '</h1>' +
+        '<p>Tired of ' + pain + '? Discover why ' + audience + ' choose ' + name + '.</p>' + photoTag +
+        '<div class="card"><strong style="color:#fde047;">' + promoDays + '-DAY VIP OFFER (\$' + price.toFixed(2) + '):</strong><h2>' + offer + '</h2>' +
+        '<p><strong>Included VIP Bonus:</strong> ' + bonus + ' (Mention Code: <strong>KINGDOMVIP</strong>)</p>' +
+        '<p style="margin-top:8px;"><strong>Why Choose Us:</strong> ' + sVal + '</p></div>' +
+        '<div class="card"><strong style="color:#fde047;">CLAIM THIS OFFER NOW:</strong>' +
+        '<input id="cn" placeholder="Your Full Name" /><input id="cp" placeholder="Your Phone Number" />' +
+        '<button class="btn" onclick="alert(\'Thank you, \' + (document.getElementById(\'cn\').value || \'VIP Guest\') + \'! ' + cta.replace(/'/g, '') + '\')">' + cta + '</button></div>' +
+        '<div class="foot">Website created with Kingdom Marketers LLC • <a href="' + aff + '" style="color:#fde047;font-weight:700;">Register Your Custom .com Domain</a></div></div></body></html>';
+    }
+
+    function previewClientSite() {
+      const win = window.open('', '_blank');
+      win.document.open(); win.document.write(buildClientWebsiteHtml()); win.document.close();
+    }
+
+    function downloadClientSite() {
+      const name = document.getElementById('biz-name').value.trim() || 'Your Business';
+      const blob = new Blob([buildClientWebsiteHtml()], { type: 'text/html' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = name.replace(/[^a-zA-Z0-9]/g, '_') + '_Website.html'; a.click();
+      showToast('Website file (.html) downloaded! Double-click it to view or upload to any web host.');
+    }
+
+    function setPromoDays(days) {
+      promoDays = days;
+      document.getElementById('btn-7day').classList.toggle('gold', days === 7);
+      document.getElementById('btn-14day').classList.toggle('gold', days === 14);
+      buildMasterSystem();
+      showToast('Switched to ' + days + '-Day Promotion & updated inventory prep alert!');
+    }
+
+    function spinNewPromo() {
+      promoCycleIdx = (promoCycleIdx + 1) % promoAngles.length;
+      buildMasterSystem();
+      switchTab('offer', document.querySelectorAll('.tab-btn')[1]);
+      showToast('Generated fresh ' + promoDays + '-day promotion & net profit forecast!');
+    }
+
+  function addCrmLead() {
+      const n = document.getElementById('crm-name').value.trim();
+      const p = document.getElementById('crm-phone').value.trim();
+      if (!n || !p) { showToast('Enter customer name and phone/email first.'); return; }
+      crmLeads.unshift({ name: n, contact: p, date: new Date().toLocaleDateString() });
+      localStorage.setItem('km_crm_leads', JSON.stringify(crmLeads));
+      document.getElementById('crm-name').value = ''; document.getElementById('crm-phone').value = '';
+      renderCrm(); showToast('Lead added to CRM!');
+    }
+
+    function renderCrm() {
+      const box = document.getElementById('crm-list'); if (!box) return;
+      if (!crmLeads.length) { box.innerHTML = '<p style="font-size:0.8rem;color:#d8b4fe;margin-top:8px;">No leads logged yet—add your first customer above.</p>'; return; }
+      const biz = document.getElementById('biz-name').value.trim() || 'our business';
+      const offer = document.getElementById('biz-offer').value.trim() || 'our VIP special';
+      box.innerHTML = crmLeads.map(l => {
+        const msg = encodeURIComponent('Hi ' + l.name.split(' ')[0] + ', it\'s ' + biz + '! Thanks for checking out ' + offer + '. Reply YES to claim your KINGDOMVIP bonus!');
+        return '<div class="crm-row"><div><strong>' + l.name + '</strong> • ' + l.contact + ' <span style="color:#d8b4fe;">(' + l.date + ')</span></div>' +
+          '<a class="stage-btn gold" href="sms:' + l.contact + '?body=' + msg + '">📱 5-Min Text</a></div>';
+      }).join('');
+    }
+
+    function sendPromoSms() {
+      const biz = document.getElementById('biz-name').value.trim() || 'Kingdom Marketers';
+      const offer = document.getElementById('biz-offer').value.trim() || 'our VIP Special';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Reply VIP to claim';
+      const body = encodeURIComponent(biz + ' ' + promoDays + '-Day VIP Alert: ' + offer + ' + Free Bonus with code KINGDOMVIP! ' + cta);
+      window.location.href = 'sms:?body=' + body;
+    }
+
+    function exportCrmCsv() {
+      if (!crmLeads.length) { showToast('Add at least one lead before exporting CSV.'); return; }
+      const rows = ['Name,Contact,Date'].concat(crmLeads.map(l => '"' + l.name + '","' + l.contact + '","' + l.date + '"'));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+      a.download = 'Kingdom_CRM_Leads.csv'; a.click();
+    }
+
+    function addInvItem() {
+      const item = document.getElementById('inv-item').value.trim();
+      const qty = parseInt(document.getElementById('inv-qty').value);
+      const min = parseInt(document.getElementById('inv-min').value) || 20;
+      if (!item || isNaN(qty)) { showToast('Enter item name and current stock quantity.'); return; }
+      invItems.push({ item: item, qty: qty, min: min });
+      localStorage.setItem('km_inv_items', JSON.stringify(invItems));
+      document.getElementById('inv-item').value = ''; document.getElementById('inv-qty').value = '';
+      renderInv(); buildMasterSystem();
+    }
+
+    function deductDailySales() {
+      const sold = parseInt(document.getElementById('inv-sold-batch').value);
+      if (isNaN(sold) || sold <= 0 || !invItems.length) { showToast('Add inventory items first, then enter units sold today.'); return; }
+      invItems = invItems.map(i => ({ ...i, qty: Math.max(0, i.qty - sold) }));
+      localStorage.setItem('km_inv_items', JSON.stringify(invItems));
+      document.getElementById('inv-sold-batch').value = '';
+      renderInv(); buildMasterSystem();
+      const low = invItems.filter(i => i.qty <= i.min);
+      if (low.length) {
+        setAiText('⚠️ RESTOCK ALERT: ' + low.map(x => x.item + ' (' + x.qty + ' left)').join(', ') + ' hit low-stock threshold! Order supplies before running your next promotion.');
+        speakAiReply();
+      } else { showToast('Deducted ' + sold + ' daily units from stock!'); }
+    }
+
+    function restockOne(idx) {
+      invItems[idx].qty += 25;
+      localStorage.setItem('km_inv_items', JSON.stringify(invItems));
+      renderInv(); buildMasterSystem();
+    }
+
+    function renderInv() {
+      const box = document.getElementById('inv-list'); if (!box) return;
+      if (!invItems.length) { box.innerHTML = '<p style="font-size:0.8rem;color:#d8b4fe;margin-top:8px;">Add your key menu portions, boxes, or supplies above to track live stock.</p>'; return; }
+      box.innerHTML = invItems.map((i, idx) => {
+        const isLow = i.qty <= i.min;
+        return '<div class="inv-row ' + (isLow ? 'low' : '') + '"><div><strong>' + i.item + '</strong>: ' + i.qty + ' in stock (Alert at ' + i.min + ') ' +
+          (isLow ? '<span class="badge-low">⚠️ RESTOCK NEEDED</span>' : '<span class="badge-ok">✓ STOCK OK</span>') + '</div>' +
+          '<button class="stage-btn" onclick="restockOne(' + idx + ')">+25 Restock</button></div>';
+      }).join('');
+    }
+
+    function setAiText(txt) { document.getElementById('ai-reply').innerText = txt; }
+    function speakAiReply() {
+      if (!('speechSynthesis' in window)) { showToast('Voice playback not supported in this browser.'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(document.getElementById('ai-reply').innerText);
+      u.rate = 1.0; window.speechSynthesis.speak(u);
+    }
+
+    function startVoiceMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('Voice mic works in Chrome/Edge—type your question in the box anytime!'); return; }
+      const rec = new SR();
+      rec.onresult = e => { document.getElementById('ai-question').value = e.results[0][0].transcript; askExecutiveAI(); };
+      rec.start(); showToast('Listening... speak your marketing question now.');
+    }
+
+    function runDailyBriefing() {
+      const biz = document.getElementById('biz-name').value.trim() || 'your business';
+      const low = invItems.filter(i => i.qty <= i.min);
+      const invNote = low.length ? ' First, restock ' + low.map(x => x.item).join(' and ') + ' immediately.' : ' Your tracked stock levels look healthy.';
+      setAiText('Daily Executive Briefing for ' + biz + ': 1) Post your 1080×1080 Promo Flyer and run your 24/7 Commercial Loop during peak hours. 2) Send 5-minute SMS follow-ups to every new lead in Tab 5.' + invNote);
+      speakAiReply();
+    }
+
+    function askExecutiveAI() {
+      const q = document.getElementById('ai-question').value.trim().toLowerCase();
+      const biz = document.getElementById('biz-name').value.trim() || 'your business';
+      const offer = document.getElementById('biz-offer').value.trim() || 'your signature offer';
+      const bonus = document.getElementById('biz-guarantee').value.trim() || 'a free bonus add-on';
+      let ans = 'For ' + biz + ', focus on bundling ' + bonus + ' with ' + offer + ' instead of cutting prices, and launch a ' + promoDays + '-day promo with code KINGDOMVIP.';
+      if (q.includes('slow') || q.includes('tuesday') || q.includes('wednesday')) {
+        ans = 'To fill slow weekdays at ' + biz + ', switch to a 7-Day Flash Promo offering ' + bonus + ' exclusively Tuesday through Thursday, and blast your VIP list using the Open Promo Text Blast button in Tab 5.';
+      } else if (q.includes('inventory') || q.includes('stock')) {
+        ans = 'Always check your projected ' + promoDays + '-day promo units in Tab 2 against your live stock in Tab 6 before launching ads so you never sell out early.';
+      } else if (q.includes('price') || q.includes('competitor')) {
+        ans = 'Use the 3 Competitor Scanner buttons in Tab 1 to check local prices, then anchor ' + offer + ' with ' + bonus + ' so buyers choose value over cheap discounts.';
+      }
+      setAiText(ans);
+      document.getElementById('ai-question').value = '';
+    }
+
     function calcKPI() {
-      const price = parseFloat(document.getElementById('biz-price').value) || 250;
-      const goal = parseInt(document.getElementById('biz-goal').value) || 10;
+      const price = parseFloat(document.getElementById('biz-price').value) || 25;
+      const goal = parseInt(document.getElementById('biz-goal').value) || 60;
       const spend = parseFloat(document.getElementById('kpi-spend').value) || 0;
       const leads = parseFloat(document.getElementById('kpi-leads').value) || 0;
       const sales = parseFloat(document.getElementById('kpi-sales').value) || 0;
@@ -425,40 +1038,47 @@
       const close = leads > 0 ? Math.round((sales / leads) * 100) : 0;
       const rev = sales * price;
       const roas = spend > 0 ? (rev / spend).toFixed(1) + 'x' : '∞';
-      document.getElementById('res-cpl').innerText = '$' + cpl;
+      document.getElementById('res-cpl').innerText = '\$' + cpl;
       document.getElementById('res-close').innerText = close + '%';
       document.getElementById('res-roas').innerText = roas;
 
       const name = document.getElementById('biz-name').value.trim() || 'Your Business';
-      const channel = document.getElementById('biz-channel').value;
       generatedAssets.kpi =
-        '=== 6. 30-DAY EXECUTION & WEEKLY KPI SCOREBOARD FOR ' + name.toUpperCase() + ' ===\n' +
-        '30-Day Revenue Target: $' + (price * goal).toLocaleString() + ' (' + goal + ' clients @ $' + price.toFixed(2) + ')\n\n' +
-        'LIVE WEEKLY SCOREBOARD:\n' +
-        '• Weekly Ad Spend: $' + spend.toFixed(2) + ' → ' + leads + ' Leads ($' + cpl + ' Cost Per Lead)\n' +
-        '• Weekly Closed Clients: ' + sales + ' (' + close + '% Close Rate) = $' + rev.toFixed(2) + ' Revenue (' + roas + ' ROAS)\n\n' +
-        '30-DAY LAUNCH SCHEDULE:\n' +
-        '• WEEK 1: Update profiles with your Grand Slam Offer bio, download Promo Graphic (Tab 3), and connect Stripe.\n' +
-        '• WEEK 2: Launch 45-second commercial on ' + channel + ' + 3 posts calling out buyer pain points.\n' +
-        '• WEEK 3: Follow up with every lead within 5 minutes using Tab 5 SMS & Objection scripts.\n' +
-        '• WEEK 4: Review weekly CPL & ROAS above and scale your top-performing campaign.';
+        '=== 7. WEEKLY MARKETING ANALYTICS & ROAS SCOREBOARD (' + name.toUpperCase() + ') ===\n' +
+        '30-Day Revenue Goal: \(' + (price * goal).toLocaleString() + ' (' + goal + ' sales @ \)' + price.toFixed(2) + ')\n\n' +
+        '• Weekly Ad Spend: \(' + spend.toFixed(2) + ' → ' + leads + ' Leads (\)' + cpl + ' Cost Per Lead)\n' +
+        '• Weekly Closed Sales: ' + sales + ' (' + close + '% Close Rate) = \$' + rev.toFixed(2) + ' Revenue (' + roas + ' ROAS)';
       if (activeTab === 'kpi') renderCurrentTab();
     }
 
     function buildMasterSystem() {
       const name = document.getElementById('biz-name').value.trim() || 'Your Business';
       const industry = document.getElementById('biz-industry').value;
-      const audience = document.getElementById('biz-audience').value.trim() || 'local clients';
-      const offer = document.getElementById('biz-offer').value.trim() || 'our signature service';
-      const guarantee = document.getElementById('biz-guarantee').value.trim() || '100% Satisfaction Promise + Free Consultation';
-      const pain = document.getElementById('biz-pain').value.trim() || 'wasting time and money without clear results';
-      const objection = document.getElementById('biz-objection').value.trim() || 'Will this actually work for me?';
-      const sVal = document.getElementById('swot-s').value.trim() || 'Personal care, integrity, and dependable results';
-      const wVal = document.getElementById('swot-w').value.trim() || 'Limited visibility and manual lead follow-up';
-      const oVal = document.getElementById('swot-o').value.trim() || 'High local demand for trustworthy ' + industry.toLowerCase();
-      const tVal = document.getElementById('swot-t').value.trim() || 'Larger competitors and discount price shoppers';
+      const audience = document.getElementById('biz-audience').value.trim() || 'local buyers';
+      const offer = document.getElementById('biz-offer').value.trim() || 'our signature offer';
+      const guarantee = document.getElementById('biz-guarantee').value.trim() || 'VIP Bonus Add-On + 100% Satisfaction Guarantee';
+
+  const pain = document.getElementById('biz-pain').value.trim() || 'wasting time and money without clear results';
+      const objection = document.getElementById('biz-objection').value.trim() || 'Is it worth the price?';
+      const sVal = document.getElementById('swot-s').value.trim() || 'Superior quality, personal care, and fast turnaround';
+      const wVal = document.getElementById('swot-w').value.trim() || 'Slow off-peak traffic and manual follow-up';
+      const oVal = document.getElementById('swot-o').value.trim() || 'High local demand for ' + industry.toLowerCase();
+      const tVal = document.getElementById('swot-t').value.trim() || 'Larger competitors and discount shoppers';
+      const compNotes = document.getElementById('comp-notes').value.trim();
       const channel = document.getElementById('biz-channel').value;
-      const cta = document.getElementById('biz-cta').value.trim() || 'Contact us today to book';
+      const cta = document.getElementById('biz-cta').value.trim() || 'Order or book today';
+      const price = parseFloat(document.getElementById('biz-price').value) || 25;
+      const unitCost = parseFloat(document.getElementById('biz-cost').value) || 7;
+      const goal = parseInt(document.getElementById('biz-goal').value) || 60;
+
+      const lowComp = (price * 0.82).toFixed(2);
+      const highComp = (price * 1.35).toFixed(2);
+      const promo = promoAngles[promoCycleIdx];
+      const scale = promoDays === 7 ? 0.35 : 0.65;
+      const promoUnits = Math.max(8, Math.round(goal * scale));
+      const promoGross = (promoUnits * price).toFixed(2);
+      const promoNet = (promoUnits * Math.max(0, price - unitCost)).toFixed(2);
+      const repeatLtv = (promoUnits * 0.4 * Math.max(0, price - unitCost) * 2).toFixed(2);
 
       document.getElementById('card-s').innerText = sVal;
       document.getElementById('card-w').innerText = wVal;
@@ -466,53 +1086,63 @@
       document.getElementById('card-t').innerText = tVal;
 
       generatedAssets.swot =
-        '=== 1. EXECUTIVE SWOT ANALYSIS & STRATEGIST VERDICT FOR ' + name.toUpperCase() + ' ===\n\n' +
-        '• STRENGTHS (LEAD WITH THIS): ' + sVal + ' — Feature this in the first 5 seconds of your commercial and bio.\n' +
-        '• WEAKNESSES (FIX FAST): ' + wVal + ' — Solved using automated Speed-to-Lead scripts & your Promo Graphic.\n' +
-        '• OPPORTUNITIES (CAPTURE): ' + oVal + ' — Focus 80% of outreach on ' + channel + ' aimed at ' + audience + '.\n' +
-        '• THREATS (DEFEND): ' + tVal + ' — Beat competitors with "' + guarantee + '" instead of cutting prices.';
+        '=== 1. EXECUTIVE SWOT & LIVE COMPETITOR PRICING AUDIT (' + name.toUpperCase() + ') ===\n\n' +
+        '• STRENGTHS: ' + sVal + '\n' +
+        '• WEAKNESSES: ' + wVal + '\n' +
+        '• OPPORTUNITIES: ' + oVal + ' (Target: ' + audience + ')\n' +
+        '• THREATS: ' + tVal + ' — Defended via "' + guarantee + '"\n\n' +
+        'COMPETITOR MARKET PRICING BENCHMARK:\n' +
+        (compNotes ? '• Verified Local Competitor Note: ' + compNotes + '\n' : '') +
+        '• Budget Local Competitors: ~\$' + lowComp + ' | Your Positioned Offer: \$' + price.toFixed(2) + ' + VIP Bonus | Premium Tier: ~\$' + highComp + '+';
 
       generatedAssets.offer =
-        '=== 2. GRAND SLAM OFFER & MESSAGING ARCHITECTURE ===\n\n' +
-        '• CORE PROMISE: Helping ' + audience + ' eliminate ' + pain + ' through ' + offer + '.\n' +
-        '• GUARANTEE & BONUS STACK: ' + guarantee + '.\n' +
-        '• 10-SECOND ELEVATOR PITCH:\n"At ' + name + ', we help ' + audience + ' overcome ' + pain + ' with ' + offer + '—backed by ' + guarantee + '."\n\n' +
-        '• SOCIAL BIO / GOOGLE PROFILE HEADLINE:\n' + name + ' | ' + offer + ' (' + guarantee + '). ' + cta;
+        '=== 2. ' + promoDays + '-DAY PROMOTION, NET PROFIT & INVENTORY PREP ALERT ===\n\n' +
+        'CAMPAIGN (' + promoDays + ' DAYS): ' + promo.title + '\n' +
+        '• HOOK: ' + promo.hook + '\n' +
+        '• OFFER: ' + offer + ' (\$' + price.toFixed(2) + ') + ' + guarantee + ' (Code: KINGDOMVIP)\n\n' +
+        'PROJECTED INCOME & NET PROFIT AFTER SUPPLY COST:\n' +
+        '• Projected ' + promoDays + '-Day Orders: ' + promoUnits + ' units = \$' + promoGross + ' Gross Sales\n' +
+        '• Net Profit After Food/Supply Cost (\$' + unitCost.toFixed(2) + '/unit): \$' + promoNet + '\n' +
+        '• 90-Day Repeat Customer Net Value: +\$' + repeatLtv + '\n\n' +
+        '⚠️ INVENTORY & PREP ALERT:\n' +
+        '• Stock at least +' + promoUnits + ' extra units of "' + offer + '" AND +' + promoUnits + ' bonus add-ons before launching so you do not sell out early!';
 
       commercialScenes = [
-        { tag: 'SCENE 1 OF 4 · 3-SEC HOOK (0:00 - 0:10)', headline: 'Attention ' + audience, caption: 'Voiceover: "Tired of ' + pain + '? Stop scrolling—here is a better way."' },
-        { tag: 'SCENE 2 OF 4 · GRAND SLAM OFFER (0:10 - 0:25)', headline: name + ' · ' + offer, caption: 'Voiceover: "At ' + name + ', we combine ' + sVal + ' with ' + offer + '."' },
-        { tag: 'SCENE 3 OF 4 · BONUS & GUARANTEE (0:25 - 0:35)', headline: guarantee, caption: 'Voiceover: "Backed by ' + guarantee + ' so you have zero guesswork."' },
-        { tag: 'SCENE 4 OF 4 · CALL TO ACTION (0:35 - 0:45)', headline: name + ' · Start Today', caption: 'Voiceover: "' + cta + ' right now!"' }
+        { tag: 'SCENE 1 OF 4 · 3-SEC HOOK (0:00 - 0:10)', headline: 'Attention ' + audience, caption: 'Voiceover: "Tired of ' + pain + '? Here is what ' + audience + ' are raving about."' },
+        { tag: 'SCENE 2 OF 4 · SIGNATURE OFFER (0:10 - 0:25)', headline: name + ' · ' + offer, caption: 'Voiceover: "Known for ' + sVal + ', try our ' + offer + ' for just \$' + price.toFixed(2) + '."' },
+        { tag: 'SCENE 3 OF 4 · ' + promoDays + '-DAY VIP BONUS (0:25 - 0:35)', headline: guarantee, caption: 'Voiceover: "Mention code KINGDOMVIP during this ' + promoDays + '-day event for ' + guarantee + '."' },
+        { tag: 'SCENE 4 OF 4 · CALL TO ACTION (0:35 - 0:45)', headline: name + ' · Claim Yours Today', caption: 'Voiceover: "' + cta + ' before this ' + promoDays + '-day promo ends!"' }
       ];
       currentSceneIdx = 0; renderScene();
 
       generatedAssets.commercial =
-        '=== 3. 45-SECOND COMMERCIAL SCRIPT FOR ' + name.toUpperCase() + ' ===\n\n' +
+        '=== 3. 24/7 LOOPING COMMERCIAL SCRIPT (' + name.toUpperCase() + ') ===\n\n' +
         '[0:00 - 0:10 HOOK] "Tired of ' + pain + '? You deserve dependable ' + industry.toLowerCase() + ' that delivers."\n' +
-        '[0:10 - 0:25 OFFER] "Meet ' + name + '. Known for ' + sVal + ', we created ' + offer + '."\n' +
-        '[0:25 - 0:35 OBJECTION CRUSHER] "Even if you\'ve wondered \'' + objection + '\', our ' + guarantee + ' protects you."\n' +
-        '[0:35 - 0:45 CALL TO ACTION] "Ready to get started? ' + cta + ' today!"';
+        '[0:10 - 0:25 OFFER] "Meet ' + name + '. Known for ' + sVal + ', try our ' + offer + ' (\$' + price.toFixed(2) + ')."\n' +
+        '[0:25 - 0:35 VIP BONUS] "Even if you\'ve wondered \'' + objection + '\', use code KINGDOMVIP for ' + guarantee + '."\n' +
+        '[0:35 - 0:45 CTA] "' + cta + ' today!"';
 
       generatedAssets.funnel =
-        '=== 4. LEAD FUNNEL WIREFRAME & PAID AD COPY ===\n\n' +
-        'LANDING PAGE & LEAD CAPTURE FLOW:\n' +
-        '• Headline: How ' + audience + ' Solve ' + pain + ' With ' + offer + '\n' +
-        '• Subheadline: Backed by ' + guarantee + '\n' +
-        '• Action Button: ' + cta + '\n\n' +
-        'META / GOOGLE PAID AD COPY:\n' +
-        'Headline: ' + sVal + ' | ' + name + '\n' +
-        'Primary Text: Attention ' + audience + '! Tired of ' + pain + '? ' + name + ' delivers ' + offer + ' with ' + guarantee + '. ' + cta + '.';
+        '=== 4. CLIENT WEBSITE PREVIEW, EXPORT & AD COPY ===\n' +
+        '(Click "👁️ Preview Live Website" or "⬇ Download Website (.html)" below)\n\n' +
+        'CHANNEL: ' + channel + ' | TARGET: ' + audience + '\n' +
+        'AD HEADLINE: ' + sVal + ' | ' + name + ' (\$' + price.toFixed(2) + ')\n' +
+        'AD BODY: Attention ' + audience + '! Tired of ' + pain + '? ' + name + ' is offering ' + offer + ' + ' + guarantee + ' for ' + promoDays + ' days only. ' + cta + '.';
 
       generatedAssets.followup =
-        '=== 5. SPEED-TO-LEAD SEQUENCE & OBJECTION HANDLERS ===\n\n' +
- 'INSTANT SMS (SEND WITHIN 5 MINUTES OF LEAD):\n"Hi [First Name], it\'s ' + name + '! Thanks for requesting info on ' + offer + ' (' + guarantee + '). Ready to ' + cta + '?"\n\n' +
-        'DAY 2 FOLLOW-UP EMAIL:\nSubject: Solving ' + pain + ' — ' + name + '\nHi [First Name], most ' + audience + ' ask: "' + objection + '" That\'s why we include ' + guarantee + ' with ' + offer + '. ' + cta + '.\n\n' +
-        'OBJECTION HANDLER ("' + objection + '"):\n"I completely understand why you\'d ask that. That\'s why we back ' + offer + ' with ' + guarantee + '—so you get clarity and confidence from day one."';
+        '=== 5. CUSTOMER FOLLOW-UP (CRM) & TEXT BLAST SCRIPTS ===\n\n' +
+        '1. PROMO TEXT BLAST:\n"' + name + ' ' + promoDays + '-Day VIP Alert: ' + offer + ' + ' + guarantee + ' with code KINGDOMVIP! ' + cta + '"\n\n' +
+        '2. 5-MINUTE SPEED-TO-LEAD REPLY:\n"Hi [First Name], it\'s ' + name + '! Thanks for claiming code KINGDOMVIP for ' + offer + '. Ready to ' + cta + '?"\n\n' +
+        '3. OBJECTION HANDLER ("' + objection + '"):\n"I completely understand why you\'d ask that. That\'s why we include ' + guarantee + '—so you get real value from day one."';
 
-      calcKPI();
-      renderCurrentTab();
-      showToast('Complete SWOT & Master Marketer System generated!');
+      const lowStock = invItems.filter(i => i.qty <= i.min);
+      generatedAssets.inventory =
+        '=== 6. RUNNING INVENTORY & AUTO-RESTOCK REPORT (' + name.toUpperCase() + ') ===\n\n' +
+        '• Tracked Items: ' + invItems.length + '\n' +
+        '• Low-Stock Warnings: ' + (lowStock.length ? lowStock.map(x => x.item + ' (' + x.qty + ' left)').join(', ') : 'None — all tracked stock is above alert threshold.') + '\n' +
+        '• Upcoming ' + promoDays + '-Day Promo Stock Requirement: At least ' + promoUnits + ' units of "' + offer + '" + ' + promoUnits + ' bonus add-ons.';
+
+      calcKPI(); renderCrm(); renderCurrentTab();
     }
 
     function switchTab(tab, btn) {
@@ -523,30 +1153,33 @@
     }
 
     function renderCurrentTab() {
-      document.getElementById('swot-cards').classList.toggle('visible', activeTab === 'swot');
+      document.getElementById('panel-swot').classList.toggle('visible', activeTab === 'swot');
+      document.getElementById('panel-offer').classList.toggle('visible', activeTab === 'offer');
       document.getElementById('commercial-stage').classList.toggle('visible', activeTab === 'commercial');
-      document.getElementById('kpi-panel').classList.toggle('visible', activeTab === 'kpi');
+      document.getElementById('panel-crm').classList.toggle('visible', activeTab === 'followup');
+      document.getElementById('panel-inventory').classList.toggle('visible', activeTab === 'inventory');
+      document.getElementById('panel-kpi').classList.toggle('visible', activeTab === 'kpi');
       if (generatedAssets[activeTab]) document.getElementById('output-box').innerText = generatedAssets[activeTab];
     }
 
     function copyOutput() {
       navigator.clipboard.writeText(document.getElementById('output-box').innerText);
       const btn = document.getElementById('copy-btn'); btn.innerText = 'Copied!';
-      setTimeout(() => { btn.innerText = 'Copy Deliverable Text'; }, 1600);
+      setTimeout(() => { btn.innerText = 'Copy Text'; }, 1600);
     }
 
     document.getElementById('stripe-monthly-url').value = localStorage.getItem('km_stripe_monthly') || '';
     document.getElementById('stripe-dfy-url').value = localStorage.getItem('km_stripe_dfy') || '';
     document.getElementById('stripe-vip1k-url').value = localStorage.getItem('km_stripe_vip1k') || '';
     document.getElementById('stripe-vip3k-url').value = localStorage.getItem('km_stripe_vip3k') || '';
-    if (localStorage.getItem('km_unlocked') === '1') {
-      document.getElementById('member-gate').style.display = 'none';
-      document.getElementById('studio-workspace').classList.add('unlocked');
-    }
+    document.getElementById('stripe-care-url').value = localStorage.getItem('km_stripe_care') || '';
+    document.getElementById('domain-aff-url').value = localStorage.getItem('km_domain_aff') || '';
+    document.getElementById('pos-aff-url').value = localStorage.getItem('km_pos_aff') || '';
+    document.getElementById('exec-email-url').value = localStorage.getItem('km_exec_email') || '';
+    updatePosVisibility();
+    const savedMode = localStorage.getItem('km_unlocked');
+    if (savedMode === 'vip' || savedMode === 'std') applyTierAccess(savedMode === 'vip');
   </script>
 </body>
 </html>
-
-
-
 
